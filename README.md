@@ -198,14 +198,3 @@ discount/tax/rounding, pro-rata refunds and barcode check digits.
 | Demo data not loaded | It only loads when the `users` table is empty and `SEED_DEMO_DATA=true`. Drop the database to start over. |
 | IntelliJ shows red Lombok errors | Enable annotation processing (Settings > Build > Compiler > Annotation Processors) and the Lombok plugin (bundled in recent IntelliJ). |
 | Wrong times shown | The driver uses the JVM time zone (`connectionTimeZone=LOCAL`); keep MySQL and the JVM in the same zone. |
-
----
-
-## Verification status
-
-See `Documentation/Verification-Report.md` for the full list. In short: the environment used to produce this project had **no access to Maven Central**, so
-`mvn package` and a live Spring start-up could **not** be executed there. What *was* done: the SQL schema and demo data were executed on a real MariaDB 10.11
-server (idempotent re-run, referential and ledger consistency checks); the business-logic classes were compiled with `javac` and their unit tests executed;
-all 120+ Java sources were parsed with a Java 17 parser and checked for syntax, unresolved types and mismatched calls between project classes; every
-Thymeleaf template was checked for balanced tags/expressions, existing fragments and existing properties; and the billing and purchase-form JavaScript were run in jsdom.
-If your first `mvn` build reports a compile error, it will be small and local - please send it back and it can be fixed quickly.
