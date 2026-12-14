@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<!-- one stat card -->
+<div th:fragment="stat(icon, label, value, tone, href)" class="col">
+    <div class="card stat-card" th:classappend="${tone}">
+        <div class="icon"><i th:class="'bi bi-' + ${icon}"></i></div>
+        <div><div class="value" th:text="${value}">0</div><div class="label" th:text="${label}">Label</div></div>
+        <a class="stretched-link" th:if="${href != ''}" th:href="@{${href}}"></a>
+    </div>
+</div>
+
+<!-- charts for admin / manager -->
+<div th:fragment="charts">
+    <div class="row g-3 mb-3">
+        <div class="col-lg-7"><div class="card h-100"><div class="card-header">Monthly sales overview (net, last 6 months)</div><div class="card-body"><div class="chart-box"><canvas id="salesChart"></canvas></div></div></div></div>
+        <div class="col-lg-5"><div class="card h-100"><div class="card-header">Purchase vs sales</div><div class="card-body"><div class="chart-box"><canvas id="compareChart"></canvas></div></div></div></div>
+    </div>
+    <div class="row g-3 mb-3">
+        <div class="col-lg-5"><div class="card h-100"><div class="card-header">Top-selling medicines (this month, units)</div><div class="card-body"><div class="chart-box"><canvas id="topChart"></canvas></div>
+            <div class="empty" th:if="${#lists.isEmpty(d['topLabels'])}">No sales this month yet</div></div></div></div>
+        <div class="col-lg-4"><div class="card h-100"><div class="card-header">Category distribution (medicines)</div><div class="card-body"><div class="chart-box"><canvas id="catChart"></canvas></div></div></div></div>
+        <div class="col-lg-3"><div class="card h-100"><div class="card-header">Stock availability</div><div class="card-body"><div class="chart-box"><canvas id="stockChart"></canvas></div></div></div></div>
+    </div>
+    <script th:src="@{/vendor/chartjs/chart.umd.js}"></script>
+    <script th:inline="javascript">
+        (function () {
+            var green = '#14573a', mid = '#2e8b57', soft = '#9ccbb0', orange = '#d9822b', red = '#c0392b', grey = '#8a938f';
+            var palette = ['#14573a', '#2e8b57', '#6fb592', '#a9d3bc', '#d9822b', '#c9a227', '#7a8b84', '#3d6b8c', '#a14d6a'];
+            var monthLabels = /*[[${d['monthLabels']}]]*/ [];
+            var salesData = /*[[${d['salesData']}]]*/ [];
+            var purchaseData = /*[[${d['purchaseData']}]]*/ [];
+            var topLabels = /*[[${d['topLabels']}]]*/ [];
+            var topData = /*[[${d['topData']}]]*/ [];
+            var catLabels = /*[[${d['catLabels']}]]*/ [];
+            var catData = /*[[${d['catData']}]]*/ [];
+            var stockLabels = /*[[${d['stockLabels']}]]*/ [];
+            var stockData = /*[[${d['stockData']}]]*/ [];
+            Chart.defaults.font.family = 'Segoe UI, system-ui, sans-serif';
+            Chart.defaults.maintainAspectRatio = false;
+            new Chart(document.getElementById('salesChart'), { type: 'line',
+                data: { labels: monthLabels, datasets: [{ label: 'Net sales (INR)', data: salesData, borderColor: green, backgroundColor: 'rgba(46,139,87,.15)', fill: true, tension: .3 }] },
+                options: { plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true } } } });
+            new Chart(document.getElementById('compareChart'), { type: 'bar',
+                data: { labels: monthLabels, datasets: [{ label: 'Sales', data: salesData, backgroundColor: green }, { label: 'Purchases', data: purchaseData, backgroundColor: soft }] },
+                options: { scales: { y: { beginAtZero: true } } } });
+            new Chart(document.getElementById('topChart'), { type: 'bar',
+                data: { labels: topLabels, datasets: [{ label: 'Units sold', data: topData, backgroundColor: mid }] },
+                options: { indexAxis: 'y', plugins: { legend: { display: false } } } });
+            new Chart(document.getElementById('catChart'), { type: 'doughnut',
+                data: { labels: catLabels, datasets: [{ data: catData, backgroundColor: palette }] },
+                options: { plugins: { legend: { position: 'right', labels: { boxWidth: 12 } } } } });
+            new Chart(document.getElementById('stockChart'), { type: 'doughnut',
+                data: { labels: stockLabels, datasets: [{ data: stockData, backgroundColor: [mid, orange, red] }] },
+                options: { plugins: { legend: { position: 'bottom', labels: { boxWidth: 12 } } } } });
+        })();
+    </script>
+</div>
+
+<!-- recent sales table -->
+<div th:fragment="recentSales(sales)" class="card h-100">
+    <div class="card-header d-flex justify-content-between"><span>Recent sales</span><a th:href="@{/sales}" class="small">View all</a></div>
+    <div class="table-responsive">
+        <table class="table table-hover">
+            <thead><tr><th>Invoice</th><th>Customer</th><th>Time</th><th class="text-end">Total</th></tr></thead>
+            <tbody>
+            <tr th:each="s : ${sales}">
+                <td><a th:href="@{/sales/{id}(id=${s.id})}" th:text="${s.invoiceNumber}">INV</a></td>
+                <td th:text="${s.customerName}">Customer</td>
+                <td th:text="${@fmt.dateTime(s.saleDate)}">time</td>
+                <td class="text-end" th:text="${@fmt.money(s.grandTotal)}">0</td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(sales)}"><td colspan="4" class="empty">No sales yet</td></tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+</body>
+</html>

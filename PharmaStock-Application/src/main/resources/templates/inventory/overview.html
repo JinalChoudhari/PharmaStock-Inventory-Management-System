@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      th:replace="~{layout :: layout('Stock Overview', ~{::main})}">
+<body>
+<main>
+    <div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-3">
+        <form class="filter-bar" method="get">
+            <div><label class="form-label">Search</label><input class="form-control" name="q" th:value="${q}" placeholder="Medicine name or code"></div>
+            <div><label class="form-label">Category</label><select class="form-select" name="categoryId"><option value="0">All</option>
+                <option th:each="c : ${categories}" th:value="${c.id}" th:text="${c.name}" th:selected="${c.id == categoryId}"></option></select></div>
+            <div><button class="btn btn-primary" type="submit"><i class="bi bi-search"></i> Filter</button></div>
+        </form>
+        <div class="d-flex gap-3 align-items-center">
+            <div class="text-end"><div class="small text-muted">Saleable stock valuation (at cost)</div><div class="fs-4 fw-bold text-primary" th:text="${@fmt.money(valuation)}">0</div></div>
+            <a class="btn btn-outline-primary" th:href="@{/inventory/batches/new}"><i class="bi bi-plus-lg"></i> Register batch</a>
+        </div>
+    </div>
+    <div class="card"><div class="table-responsive"><table class="table table-hover">
+        <thead><tr><th>Medicine</th><th>Category</th><th class="text-end">Saleable</th><th class="text-end">Expired on shelf (blocked)</th><th class="text-end">Quarantined</th><th class="text-end">Damaged</th><th class="text-end">Reorder at</th><th class="text-end">Value (cost)</th><th>Status</th></tr></thead>
+        <tbody>
+        <tr th:each="r : ${rows}">
+            <td><a class="fw-semibold" th:href="@{/medicines/{id}(id=${r.medicine.id})}" th:text="${r.medicine.name}">n</a><div class="small text-muted" th:text="${r.medicine.code}">c</div></td>
+            <td th:text="${r.medicine.category != null} ? ${r.medicine.category.name} : '-'">c</td>
+            <td class="text-end fw-bold" th:text="${r.saleable}">0</td>
+            <td class="text-end" th:classappend="${r.expiredOnShelf > 0} ? 'text-danger fw-semibold'" th:text="${r.expiredOnShelf}">0</td>
+            <td class="text-end" th:text="${r.quarantined}">0</td><td class="text-end" th:text="${r.damaged}">0</td>
+            <td class="text-end" th:text="${r.medicine.reorderLevel}">0</td><td class="text-end" th:text="${@fmt.money(r.value)}">0</td>
+            <td><span class="badge badge-soft-red" th:if="${r.status == 'OUT'}">Out of stock</span><span class="badge badge-soft-orange" th:if="${r.status == 'LOW'}">Low</span><span class="badge badge-soft-green" th:if="${r.status == 'OK'}">OK</span></td>
+        </tr>
+        <tr th:if="${#lists.isEmpty(rows)}"><td colspan="9" class="empty">No medicines found</td></tr></tbody></table></div></div>
+</main>
+</body>
+</html>

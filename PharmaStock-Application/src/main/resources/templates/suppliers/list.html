@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      th:replace="~{layout :: layout('Suppliers', ~{::main})}">
+<body>
+<main>
+    <div class="d-flex flex-wrap justify-content-between gap-2 mb-3">
+        <form class="filter-bar" method="get"><div><input class="form-control" name="q" th:value="${q}" placeholder="Search name, contact, phone, GST"></div>
+            <div><button class="btn btn-primary" type="submit"><i class="bi bi-search"></i></button></div></form>
+        <a class="btn btn-primary" th:href="@{/suppliers/new}"><i class="bi bi-plus-lg"></i> Add supplier</a>
+    </div>
+    <div class="card"><div class="table-responsive"><table class="table table-hover">
+        <thead><tr><th>Supplier</th><th>Contact</th><th>Phone</th><th>GST</th><th>Payment terms</th><th>Status</th><th></th></tr></thead>
+        <tbody>
+        <tr th:each="s : ${suppliers}">
+            <td><a class="fw-semibold" th:href="@{/suppliers/{id}(id=${s.id})}" th:text="${s.name}">n</a></td>
+            <td th:text="${s.contactPerson}">c</td><td th:text="${s.phone}">p</td><td th:text="${s.gstNumber}">g</td><td th:text="${s.paymentTerms}">t</td>
+            <td><span class="badge" th:classappend="${s.active} ? 'badge-soft-green' : 'badge-soft-grey'" th:text="${s.active} ? 'Active' : 'Inactive'">s</span></td>
+            <td class="text-end text-nowrap"><a class="btn btn-sm btn-outline-primary" th:href="@{/suppliers/{id}/edit(id=${s.id})}"><i class="bi bi-pencil"></i></a>
+                <form class="d-inline" method="post" th:action="@{/suppliers/{id}/toggle(id=${s.id})}" data-confirm="Change this supplier's status?"><button class="btn btn-sm btn-outline-secondary" type="submit"><i class="bi bi-power"></i></button></form></td>
+        </tr>
+        <tr th:if="${#lists.isEmpty(suppliers)}"><td colspan="7" class="empty">No suppliers found</td></tr></tbody></table></div></div>
+</main>
+</body>
+</html>

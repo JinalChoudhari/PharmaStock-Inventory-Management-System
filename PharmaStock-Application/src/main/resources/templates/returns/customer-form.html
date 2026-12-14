@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      th:replace="~{layout :: layout('New Customer Return', ~{::main})}">
+<body>
+<main>
+    <form class="filter-bar mb-3" method="get" th:action="@{/returns/customer/new}">
+        <div><label class="form-label">Original invoice number</label><input class="form-control" name="invoice" th:value="${invoice}" required></div>
+        <div><button class="btn btn-primary" type="submit"><i class="bi bi-search"></i> Find invoice</button></div>
+    </form>
+    <div th:if="${sale != null}">
+        <div class="alert alert-info">Invoice <strong th:text="${sale.invoiceNumber}">INV</strong> &middot; <span th:text="${sale.customerName}">c</span> &middot; <span th:text="${@fmt.dateTime(sale.saleDate)}">d</span>.
+            Returns are accepted within <span th:text="${windowDays}">30</span> days. Stock is only restored after inspection by a manager.</div>
+        <div class="alert alert-warning" th:if="${sale.status.name() != 'COMPLETED'}">This invoice is cancelled - no returns are possible.</div>
+        <form method="post" th:action="@{/returns/customer/save}" th:if="${sale.status.name() == 'COMPLETED'}">
+            <input type="hidden" name="saleId" th:value="${sale.id}">
+            <div class="card mb-3"><div class="table-responsive"><table class="table align-middle">
+                <thead><tr><th>Medicine</th><th>Batch</th><th class="text-end">Sold</th><th class="text-end">Already returned / pending</th><th class="text-end">Returnable</th><th>Return qty</th><th class="text-end">Line total</th></tr></thead>
+                <tbody><tr th:each="i, st : ${sale.items}">
+                    <td><input type="hidden" th:name="|lines[${st.index}].saleItemId|" th:value="${i.id}"><span th:text="${i.medicine.name}">m</span></td>
+                    <td th:text="${i.batch.batchNumber}">b</td><td class="text-end" th:text="${i.quantity}">0</td><td class="text-end" th:text="${i.returnedQty}">0</td>
+                    <td class="text-end fw-bold" th:text="${i.returnable}">0</td>
+                    <td><input type="number" min="0" th:max="${i.returnable}" class="form-control form-control-sm" style="width:90px" th:name="|lines[${st.index}].quantity|" th:disabled="${i.returnable <= 0}"></td>
+                    <td class="text-end" th:text="${@fmt.money(i.lineTotal)}">0</td></tr></tbody></table></div></div>
+            <div class="card"><div class="card-body row g-3">
+                <div class="col-md-8"><label class="form-label">Reason for return *</label><input class="form-control" name="reason" required minlength="3" maxlength="200" placeholder="e.g. wrong medicine dispensed, damaged pack"></div>
+                <div class="col-md-4"><label class="form-label">Refund method</label><select class="form-select" name="refundMethod"><option th:each="m : ${methods}" th:value="${m}" th:text="${m.label}" th:selected="${m == sale.paymentMethod}"></option></select></div>
+                <div class="col-12"><button class="btn btn-primary" type="submit"><i class="bi bi-send"></i> Submit return for approval</button></div></div></div>
+        </form>
+    </div>
+</main>
+</body>
+</html>

@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      th:replace="~{layout :: layout('Medicines', ~{::main})}">
+<body>
+<main>
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <form class="filter-bar" method="get" th:action="@{/medicines}">
+            <div><label class="form-label">Search</label><input class="form-control" name="q" th:value="${q}" placeholder="Name, brand, generic, code or barcode"></div>
+            <div><label class="form-label">Category</label>
+                <select class="form-select" name="categoryId"><option value="0">All categories</option>
+                    <option th:each="c : ${categories}" th:value="${c.id}" th:text="${c.name}" th:selected="${c.id == categoryId}"></option></select></div>
+            <div><label class="form-label">Manufacturer</label><input class="form-control" name="manufacturer" th:value="${manufacturer}"></div>
+            <div><label class="form-label">Status</label>
+                <select class="form-select" name="status"><option value="1" th:selected="${status == 1}">Active</option><option value="2" th:selected="${status == 2}">Inactive</option><option value="0" th:selected="${status == 0}">All</option></select></div>
+            <div><button class="btn btn-primary" type="submit"><i class="bi bi-search"></i> Filter</button></div>
+        </form>
+        <div class="page-actions" sec:authorize="hasAnyRole('ADMIN','MANAGER')">
+            <a class="btn btn-primary" th:href="@{/medicines/manage/new}"><i class="bi bi-plus-lg"></i> Add medicine</a>
+            <button class="btn btn-outline-primary" type="button" data-bs-toggle="modal" data-bs-target="#importModal"><i class="bi bi-file-earmark-arrow-up"></i> Import Excel</button>
+            <a class="btn btn-outline-primary" th:href="@{/medicines/manage/export}"><i class="bi bi-file-earmark-excel"></i> Export</a>
+        </div>
+    </div>
+
+    <div class="alert alert-warning" th:if="${importErrors != null}">
+        <strong>Some rows were skipped:</strong>
+        <ul class="mb-0"><li th:each="e : ${importErrors}" th:text="${e}"></li></ul>
+    </div>
+
+    <div class="card">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead><tr><th>Code</th><th>Medicine</th><th>Category</th><th>Manufacturer</th><th class="text-end">Stock</th>
+                    <th class="text-end">Price</th><th class="text-end" sec:authorize="hasAnyRole('ADMIN','MANAGER')">Cost</th><th>Status</th><th></th></tr></thead>
+                <tbody>
+                <tr th:each="m : ${medicines}" th:with="s=${stock.getOrDefault(m.id, 0L)}">
+                    <td class="text-muted small" th:text="${m.code}">MED-00001</td>
+                    <td><a class="fw-semibold" th:href="@{/medicines/{id}(id=${m.id})}" th:text="${m.name}">Name</a>
+                        <span class="badge badge-soft-orange" th:if="${m.requiresPrescription}">Rx</span>
+                        <div class="small text-muted"><span th:text="${m.genericName}"></span> <span th:text="${m.strength}"></span></div></td>
+                    <td th:text="${m.category != null} ? ${m.category.name} : '-'">cat</td>
+                    <td th:text="${m.manufacturer}">mfr</td>
+                    <td class="text-end">
+                        <span class="badge badge-soft-red" th:if="${s == 0}">Out of stock</span>
+                        <span class="badge badge-soft-orange" th:if="${s > 0 and s <= m.reorderLevel}" th:text="${s} + ' (low)'">low</span>
+                        <span class="badge badge-soft-green" th:if="${s > m.reorderLevel}" th:text="${s}">ok</span>
+                    </td>
+                    <td class="text-end" th:text="${@fmt.money(m.sellingPrice)}">0</td>
+                    <td class="text-end" sec:authorize="hasAnyRole('ADMIN','MANAGER')" th:text="${@fmt.money(m.purchasePrice)}">0</td>
+                    <td><span class="badge" th:classappend="${m.active} ? 'badge-soft-green' : 'badge-soft-grey'" th:text="${m.active} ? 'Active' : 'Inactive'">st</span></td>
+                    <td class="text-end text-nowrap">
+                        <a class="btn btn-sm btn-outline-secondary" th:href="@{/medicines/{id}(id=${m.id})}" title="View"><i class="bi bi-eye"></i></a>
+                        <th:block sec:authorize="hasAnyRole('ADMIN','MANAGER')">
+                            <a class="btn btn-sm btn-outline-primary" th:href="@{/medicines/manage/{id}/edit(id=${m.id})}" title="Edit"><i class="bi bi-pencil"></i></a>
+                            <form class="d-inline" method="post" th:action="@{/medicines/manage/{id}/toggle(id=${m.id})}"
+                                  th:attr="data-confirm=${m.active} ? 'Deactivate this medicine? History is kept.' : 'Activate this medicine?'">
+                                <button class="btn btn-sm btn-outline-secondary" type="submit" th:title="${m.active} ? 'Deactivate' : 'Activate'"><i class="bi" th:classappend="${m.active} ? 'bi-toggle-on' : 'bi-toggle-off'"></i></button>
+                            </form>
+                        </th:block>
+                    </td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(medicines)}"><td colspan="9" class="empty"><i class="bi bi-capsule"></i>No medicines match your filters</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="modal fade" id="importModal" tabindex="-1" sec:authorize="hasAnyRole('ADMIN','MANAGER')">
+        <div class="modal-dialog"><form class="modal-content" method="post" enctype="multipart/form-data" th:action="@{/medicines/manage/import}">
+            <div class="modal-header"><h5 class="modal-title">Import medicines from Excel</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+            <div class="modal-body">
+                <p class="small text-muted">Upload an <code>.xlsx</code> file. Required columns: <strong>Name</strong> and <strong>Category</strong>. Missing categories are created. Codes and barcodes are generated automatically.</p>
+                <a th:href="@{/medicines/manage/template}" class="small"><i class="bi bi-download"></i> Download template</a>
+                <input class="form-control mt-3" type="file" name="file" accept=".xlsx" required>
+            </div>
+            <div class="modal-footer"><button class="btn btn-primary" type="submit">Import</button></div>
+        </form></div>
+    </div>
+</main>
+</body>
+</html>

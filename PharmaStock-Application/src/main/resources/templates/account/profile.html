@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      th:replace="~{layout :: layout('My account', ~{::main})}">
+<body>
+<main>
+    <div class="row g-3">
+        <div class="col-lg-5"><div class="card"><div class="card-header">Profile</div><div class="card-body"><dl class="kv mb-0">
+            <dt>Name</dt><dd th:text="${user.fullName}">n</dd><dt>Username</dt><dd th:text="${user.username}">u</dd><dt>Email</dt><dd th:text="${user.email}">e</dd>
+            <dt>Role</dt><dd><span class="badge badge-soft-green" th:text="${user.role.displayName}">r</span></dd>
+            <dt>Last login</dt><dd th:text="${@fmt.dateTime(user.lastLogin)}">l</dd></dl></div></div></div>
+        <div class="col-lg-5"><form class="card" th:action="@{/account/password}" method="post" th:object="${passwordForm}">
+            <div class="card-header">Change password</div><div class="card-body">
+                <div class="mb-3"><label class="form-label">Current password</label><input type="password" class="form-control" th:field="*{currentPassword}" autocomplete="current-password" required></div>
+                <div class="mb-3"><label class="form-label">New password</label><input type="password" class="form-control" th:field="*{newPassword}" autocomplete="new-password" required>
+                    <div class="form-text">At least 8 characters with a letter and a digit.</div></div>
+                <div class="mb-3"><label class="form-label">Confirm new password</label><input type="password" class="form-control" th:field="*{confirmPassword}" autocomplete="new-password" required></div>
+                <button class="btn btn-primary" type="submit">Update password</button></div></form></div>
+    </div>
+</main>
+</body>
+</html>

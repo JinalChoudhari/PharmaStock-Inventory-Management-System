@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      th:replace="~{layout :: layout('Barcode labels', ~{::main})}">
+<body>
+<main>
+    <div class="d-flex justify-content-between align-items-center mb-3 no-print">
+        <form method="get" class="filter-bar"><div><label class="form-label">Number of labels</label>
+            <input type="number" class="form-control" name="copies" th:value="${copies}" min="1" max="200"></div>
+            <div><button class="btn btn-outline-primary" type="submit">Update</button></div></form>
+        <button class="btn btn-primary" type="button" data-print><i class="bi bi-printer"></i> Print labels</button>
+    </div>
+    <div id="labels" th:attr="data-code=${medicine.barcode},data-name=${medicine.name},data-price=${@fmt.money(medicine.sellingPrice)},data-copies=${copies}"></div>
+    <script th:src="@{/vendor/jsbarcode/JsBarcode.all.min.js}"></script>
+    <script>
+        (function () {
+            var box = document.getElementById('labels');
+            var code = box.getAttribute('data-code'), name = box.getAttribute('data-name'), price = box.getAttribute('data-price');
+            var n = parseInt(box.getAttribute('data-copies'), 10) || 1;
+            for (var i = 0; i < n; i++) {
+                var d = document.createElement('div'); d.className = 'barcode-label';
+                var t = document.createElement('div'); t.textContent = name; t.style.fontWeight = '600';
+                var s = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+                var p = document.createElement('div'); p.textContent = 'MRP ' + price;
+                d.appendChild(t); d.appendChild(s); d.appendChild(p); box.appendChild(d);
+                JsBarcode(s, code, { format: 'CODE128', displayValue: true, height: 45, fontSize: 12, margin: 2 });
+            }
+        })();
+    </script>
+</main>
+</body>
+</html>

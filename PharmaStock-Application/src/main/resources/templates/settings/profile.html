@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      th:replace="~{layout :: layout('Pharmacy Profile', ~{::main})}">
+<body>
+<main>
+    <form th:action="@{/settings/profile}" th:object="${form}" method="post" class="card" style="max-width:860px">
+        <div class="card-header">Pharmacy profile (printed on invoices)</div>
+        <div class="card-body row g-3">
+            <div class="col-md-8"><label class="form-label">Pharmacy name *</label><input class="form-control" th:field="*{name}" required></div>
+            <div class="col-md-4"><label class="form-label">Contact number</label><input class="form-control" th:field="*{phone}"></div>
+            <div class="col-12"><label class="form-label">Address</label><input class="form-control" th:field="*{address}"></div>
+            <div class="col-md-4"><label class="form-label">Email</label><input class="form-control" th:field="*{email}"></div>
+            <div class="col-md-4"><label class="form-label">GSTIN</label><input class="form-control" th:field="*{gstin}"></div>
+            <div class="col-md-4"><label class="form-label">Drug licence details</label><input class="form-control" th:field="*{drugLicense}"></div>
+            <div class="col-12"><label class="form-label">Invoice footer</label><input class="form-control" th:field="*{invoiceFooter}"></div>
+        </div>
+        <div class="card-footer bg-transparent"><button class="btn btn-primary" type="submit">Save profile</button></div>
+    </form>
+</main>
+</body>
+</html>

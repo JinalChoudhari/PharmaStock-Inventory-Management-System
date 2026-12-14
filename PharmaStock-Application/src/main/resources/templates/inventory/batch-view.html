@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      th:replace="~{layout :: layout('Batch details', ~{::main})}">
+<body>
+<main>
+    <div class="d-flex justify-content-between align-items-start mb-3">
+        <div><h3 class="mb-0"><span th:text="${batch.medicine.name}">Medicine</span> <small class="text-muted">batch <span th:text="${batch.batchNumber}">b</span></small></h3>
+            <span class="badge badge-soft-red" th:if="${batch.expired}">Expired - blocked from sale</span></div>
+        <a class="btn btn-outline-primary" th:href="@{/inventory/adjustments}"><i class="bi bi-sliders"></i> Adjust stock</a>
+    </div>
+    <div class="row row-cols-2 row-cols-lg-5 g-3 mb-3">
+        <th:block th:replace="~{dashboard/_parts :: stat('box-seam','Received',${batch.quantityReceived},'','')}"></th:block>
+        <th:block th:replace="~{dashboard/_parts :: stat('check2-circle','Saleable',${batch.saleableQty},'','')}"></th:block>
+        <th:block th:replace="~{dashboard/_parts :: stat('shield-exclamation','Quarantined',${batch.quarantinedQty},'warn','')}"></th:block>
+        <th:block th:replace="~{dashboard/_parts :: stat('trash','Damaged',${batch.damagedQty},'danger','')}"></th:block>
+        <th:block th:replace="~{dashboard/_parts :: stat('arrow-return-left','Returned to supplier',${batch.returnedToSupplierQty},'','')}"></th:block>
+    </div>
+    <div class="card mb-3"><div class="card-body"><dl class="kv row mb-0">
+        <div class="col-md-3"><dt>Supplier</dt><dd th:text="${batch.supplier != null} ? ${batch.supplier.name} : '-'">s</dd></div>
+        <div class="col-md-3"><dt>Mfg / expiry</dt><dd th:text="${@fmt.date(batch.manufacturingDate) + ' / ' + @fmt.date(batch.expiryDate)}">d</dd></div>
+        <div class="col-md-3"><dt>Cost / selling price</dt><dd th:text="${@fmt.money(batch.purchasePrice) + ' / ' + @fmt.money(batch.sellingPrice)}">p</dd></div>
+        <div class="col-md-3"><dt>Purchase reference</dt><dd><a th:if="${batch.purchaseOrder != null}" th:href="@{/purchases/{id}(id=${batch.purchaseOrder.id})}" th:text="${batch.purchaseOrder.poNumber}">po</a><span th:if="${batch.purchaseOrder == null}">Opening stock</span></dd></div></dl></div></div>
+    <div class="row g-3">
+        <div class="col-lg-7"><div class="card"><div class="card-header">Stock movements</div><div class="table-responsive"><table class="table table-hover">
+            <thead><tr><th>Date</th><th>Type</th><th class="text-end">Change</th><th class="text-end">Balance</th><th>Note</th></tr></thead>
+            <tbody><tr th:each="m : ${movements}"><td th:text="${@fmt.dateTime(m.createdAt)}">d</td><td><span class="badge badge-soft-grey" th:text="${m.type}">t</span></td>
+                <td class="text-end fw-semibold" th:classappend="${m.quantity < 0} ? 'text-danger' : 'text-success'" th:text="${m.quantity > 0 ? '+' + m.quantity : m.quantity}">0</td>
+                <td class="text-end" th:text="${m.balanceAfter}">0</td><td class="small text-muted" th:text="${m.note}">n</td></tr></tbody></table></div></div></div>
+        <div class="col-lg-5"><div class="card"><div class="card-header">Sales from this batch</div><div class="table-responsive"><table class="table table-hover">
+            <thead><tr><th>Invoice</th><th class="text-end">Qty</th><th class="text-end">Returned</th></tr></thead>
+            <tbody><tr th:each="i : ${sales}"><td><a th:href="@{/sales/{id}(id=${i.sale.id})}" th:text="${i.sale.invoiceNumber}">inv</a></td><td class="text-end" th:text="${i.quantity}">0</td><td class="text-end" th:text="${i.returnedQty}">0</td></tr>
+            <tr th:if="${#lists.isEmpty(sales)}"><td colspan="3" class="empty">No sales yet</td></tr></tbody></table></div></div></div>
+    </div>
+</main>
+</body>
+</html>

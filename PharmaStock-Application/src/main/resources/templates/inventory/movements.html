@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      th:replace="~{layout :: layout('Stock Movements', ~{::main})}">
+<body>
+<main>
+    <form class="filter-bar mb-3" method="get">
+        <div><label class="form-label">From</label><input type="date" class="form-control" name="from" th:value="${from}"></div>
+        <div><label class="form-label">To</label><input type="date" class="form-control" name="to" th:value="${to}"></div>
+        <div><button class="btn btn-primary" type="submit"><i class="bi bi-funnel"></i> Apply</button></div>
+        <div class="ms-auto"><input class="form-control" data-filter="#movTable" placeholder="Filter rows..."></div>
+    </form>
+    <div class="card"><div class="table-responsive"><table class="table table-hover" id="movTable">
+        <thead><tr><th>Date</th><th>Medicine</th><th>Batch</th><th>Type</th><th class="text-end">Change</th><th class="text-end">Balance</th><th>Reference</th><th>By</th></tr></thead>
+        <tbody><tr th:each="m : ${movements}"><td th:text="${@fmt.dateTime(m.createdAt)}">d</td><td th:text="${m.medicine.name}">m</td><td th:text="${m.batch != null} ? ${m.batch.batchNumber} : '-'">b</td>
+            <td><span class="badge badge-soft-grey" th:text="${m.type}">t</span></td>
+            <td class="text-end fw-semibold" th:classappend="${m.quantity < 0} ? 'text-danger' : 'text-success'" th:text="${m.quantity > 0 ? '+' + m.quantity : m.quantity}">0</td>
+            <td class="text-end" th:text="${m.balanceAfter}">0</td><td class="small" th:text="${m.referenceType != null} ? ${m.referenceType + ' #' + m.referenceId} : ''">r</td>
+            <td th:text="${m.performedBy != null} ? ${m.performedBy.username} : ''">u</td></tr>
+        <tr th:if="${#lists.isEmpty(movements)}"><td colspan="8" class="empty">No movements in this period</td></tr></tbody></table></div></div>
+    <p class="text-muted small mt-2">Showing up to 500 latest movements in the selected period.</p>
+</main>
+</body>
+</html>

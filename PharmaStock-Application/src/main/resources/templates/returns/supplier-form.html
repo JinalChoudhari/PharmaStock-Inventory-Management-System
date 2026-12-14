@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      th:replace="~{layout :: layout('New Supplier Return', ~{::main})}">
+<body>
+<main>
+    <form class="filter-bar mb-3" method="get" th:action="@{/returns/supplier/new}">
+        <div><label class="form-label">Supplier</label><select class="form-select" name="supplierId" onchange="this.form.submit()"><option value="">Select supplier</option>
+            <option th:each="s : ${suppliers}" th:value="${s.id}" th:text="${s.name}" th:selected="${s.id == supplierId}"></option></select></div>
+    </form>
+    <form method="post" th:action="@{/returns/supplier/save}" th:if="${supplierId != null}" data-confirm="Record this supplier return? Stock will be reduced.">
+        <input type="hidden" name="supplierId" th:value="${supplierId}">
+        <div class="card mb-3"><div class="card-header">Batches supplied by this supplier - enter the quantity to return</div><div class="table-responsive"><table class="table align-middle">
+            <thead><tr><th>Medicine</th><th>Batch</th><th>Expiry</th><th class="text-end">Saleable</th><th class="text-end">Quarantined</th><th class="text-end">Damaged</th><th class="text-end">Expired w/o</th><th>Return qty</th><th>Take from</th></tr></thead>
+            <tbody><tr th:each="b, st : ${batches}">
+                <td><input type="hidden" th:name="|lines[${st.index}].batchId|" th:value="${b.id}"><span th:text="${b.medicine.name}">m</span></td><td th:text="${b.batchNumber}">b</td>
+                <td th:text="${@fmt.date(b.expiryDate)}">e</td><td class="text-end" th:text="${b.saleableQty}">0</td><td class="text-end" th:text="${b.quarantinedQty}">0</td>
+                <td class="text-end" th:text="${b.damagedQty}">0</td><td class="text-end" th:text="${b.expiredQty}">0</td>
+                <td><input type="number" min="0" class="form-control form-control-sm" style="width:90px" th:name="|lines[${st.index}].quantity|"></td>
+                <td><select class="form-select form-select-sm" th:name="|lines[${st.index}].source|"><option th:each="s : ${sources}" th:value="${s}" th:text="${s.label}"></option></select></td></tr>
+            <tr th:if="${#lists.isEmpty(batches)}"><td colspan="9" class="empty">No returnable stock for this supplier</td></tr></tbody></table></div></div>
+        <div class="card"><div class="card-body row g-3">
+            <div class="col-md-4"><label class="form-label">Purchase reference (optional)</label><select class="form-select" name="purchaseOrderId"><option value="">-</option>
+                <option th:each="o : ${orders}" th:value="${o.id}" th:text="${o.poNumber + ' (' + o.status.label + ')'}"></option></select></div>
+            <div class="col-md-8"><label class="form-label">Reason *</label><input class="form-control" name="reason" required minlength="3" maxlength="200" placeholder="e.g. damaged on arrival, near expiry, wrong item"></div>
+            <div class="col-12"><button class="btn btn-primary" type="submit">Complete supplier return</button> <span class="form-text">Credit = quantity × batch purchase price.</span></div></div></div>
+    </form>
+</main>
+</body>
+</html>

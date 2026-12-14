@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      th:replace="~{layout :: layout('Medicine', ~{::main})}">
+<body>
+<main>
+    <form th:action="@{/medicines/manage/save}" th:object="${form}" method="post" class="card">
+        <div class="card-header" th:text="*{id == null} ? 'Add medicine' : 'Edit medicine ' + *{code}">Medicine</div>
+        <div class="card-body row g-3">
+            <input type="hidden" th:field="*{id}">
+            <div class="col-md-6"><label class="form-label">Medicine name *</label><input class="form-control" th:field="*{name}" th:errorclass="is-invalid">
+                <div class="invalid-feedback" th:errors="*{name}"></div></div>
+            <div class="col-md-6"><label class="form-label">Generic name</label><input class="form-control" th:field="*{genericName}"></div>
+            <div class="col-md-4"><label class="form-label">Brand</label><input class="form-control" th:field="*{brand}"></div>
+            <div class="col-md-4"><label class="form-label">Manufacturer</label><input class="form-control" th:field="*{manufacturer}"></div>
+            <div class="col-md-4"><label class="form-label">Category *</label>
+                <select class="form-select" th:field="*{categoryId}" th:errorclass="is-invalid"><option value="">Select category</option>
+                    <option th:each="c : ${categories}" th:value="${c.id}" th:text="${c.name}"></option></select>
+                <div class="invalid-feedback" th:errors="*{categoryId}"></div></div>
+            <div class="col-md-3"><label class="form-label">Strength</label><input class="form-control" th:field="*{strength}" placeholder="e.g. 500 mg"></div>
+            <div class="col-md-3"><label class="form-label">Dosage form</label><input class="form-control" th:field="*{dosageForm}" placeholder="Tablet, Syrup..."></div>
+            <div class="col-md-3"><label class="form-label">HSN code</label><input class="form-control" th:field="*{hsnCode}"></div>
+            <div class="col-md-3"><label class="form-label">Tax rate (%) *</label><input type="number" step="0.01" class="form-control" th:field="*{taxRate}" th:errorclass="is-invalid">
+                <div class="invalid-feedback" th:errors="*{taxRate}"></div></div>
+            <div class="col-md-3"><label class="form-label">Purchase price (reference) *</label><input type="number" step="0.01" class="form-control" th:field="*{purchasePrice}" th:errorclass="is-invalid">
+                <div class="invalid-feedback" th:errors="*{purchasePrice}"></div></div>
+            <div class="col-md-3"><label class="form-label">Selling price *</label><input type="number" step="0.01" class="form-control" th:field="*{sellingPrice}" th:errorclass="is-invalid">
+                <div class="invalid-feedback" th:errors="*{sellingPrice}"></div></div>
+            <div class="col-md-3"><label class="form-label">Reorder level</label><input type="number" class="form-control" th:field="*{reorderLevel}" th:errorclass="is-invalid">
+                <div class="invalid-feedback" th:errors="*{reorderLevel}"></div></div>
+            <div class="col-md-3"><label class="form-label">Barcode</label><input class="form-control" th:field="*{barcode}" placeholder="Auto-generated if empty"></div>
+            <div class="col-12"><label class="form-label">Description</label><textarea class="form-control" rows="2" th:field="*{description}"></textarea></div>
+            <div class="col-md-4"><div class="form-check form-switch"><input class="form-check-input" type="checkbox" th:field="*{requiresPrescription}"><label class="form-check-label" for="requiresPrescription">Prescription-only medicine</label></div>
+                <div class="form-text">Billing asks the pharmacist to confirm prescription verification.</div></div>
+            <div class="col-md-4"><div class="form-check form-switch"><input class="form-check-input" type="checkbox" th:field="*{active}"><label class="form-check-label" for="active">Active</label></div></div>
+        </div>
+        <div class="card-footer bg-transparent d-flex gap-2">
+            <button class="btn btn-primary" type="submit"><i class="bi bi-check2"></i> Save medicine</button>
+            <a class="btn btn-outline-secondary" th:href="@{/medicines}">Cancel</a>
+        </div>
+    </form>
+</main>
+</body>
+</html>

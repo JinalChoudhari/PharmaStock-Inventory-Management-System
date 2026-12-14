@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      th:replace="~{layout :: layout('Reports', ~{::main})}">
+<body>
+<main>
+    <p class="text-muted">Choose a report. Every report can be filtered, printed and exported to PDF or Excel.</p>
+    <div class="row g-3">
+        <div class="col-lg-4" th:each="g : ${groups}">
+            <div class="card h-100"><div class="card-header" th:text="${g.key}">Group</div>
+                <div class="list-group list-group-flush">
+                    <a class="list-group-item list-group-item-action" th:each="k : ${g.value}" th:href="@{/reports/{k}(k=${k.name().toLowerCase()})}">
+                        <div class="fw-semibold" th:text="${k.label}">Report</div><div class="small text-muted" th:text="${k.description}">desc</div></a>
+                </div></div>
+        </div>
+    </div>
+</main>
+</body>
+</html>

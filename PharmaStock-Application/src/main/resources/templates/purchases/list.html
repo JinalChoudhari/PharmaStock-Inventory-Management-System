@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      th:replace="~{layout :: layout('Purchase Orders', ~{::main})}">
+<body>
+<main>
+    <div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-3">
+        <form class="filter-bar" method="get">
+            <div><label class="form-label">Status</label><select class="form-select" name="status"><option value="">All</option>
+                <option th:each="s : ${statuses}" th:value="${s}" th:text="${s.label}" th:selected="${s.name() == status}"></option></select></div>
+            <div><label class="form-label">Supplier</label><select class="form-select" name="supplierId"><option value="">All</option>
+                <option th:each="s : ${suppliers}" th:value="${s.id}" th:text="${s.name}" th:selected="${s.id == supplierId}"></option></select></div>
+            <div><button class="btn btn-primary" type="submit"><i class="bi bi-funnel"></i> Filter</button></div>
+        </form>
+        <a class="btn btn-primary" th:href="@{/purchases/new}"><i class="bi bi-plus-lg"></i> New purchase order</a>
+    </div>
+    <div class="card"><div class="table-responsive"><table class="table table-hover">
+        <thead><tr><th>PO number</th><th>Date</th><th>Supplier</th><th>Status</th><th class="text-end">Total</th><th class="text-end">Paid</th><th class="text-end">Balance</th><th></th></tr></thead>
+        <tbody><tr th:each="o : ${orders}">
+            <td><a class="fw-semibold" th:href="@{/purchases/{id}(id=${o.id})}" th:text="${o.poNumber}">po</a></td><td th:text="${@fmt.date(o.orderDate)}">d</td><td th:text="${o.supplier.name}">s</td>
+            <td><span class="badge" th:classappend="${o.status.name() == 'RECEIVED'} ? 'badge-soft-green' : (${o.status.name() == 'CANCELLED'} ? 'badge-soft-red' : (${o.status.name() == 'DRAFT'} ? 'badge-soft-grey' : 'badge-soft-orange'))" th:text="${o.status.label}">s</span></td>
+            <td class="text-end" th:text="${@fmt.money(o.grandTotal)}">0</td><td class="text-end" th:text="${@fmt.money(o.paidAmount)}">0</td><td class="text-end" th:text="${@fmt.money(o.balance)}">0</td>
+            <td class="text-end text-nowrap"><a class="btn btn-sm btn-outline-secondary" th:href="@{/purchases/{id}(id=${o.id})}"><i class="bi bi-eye"></i></a>
+                <a class="btn btn-sm btn-primary" th:if="${o.receivable}" th:href="@{/purchases/{id}/receive(id=${o.id})}"><i class="bi bi-box-arrow-in-down"></i> Receive</a></td></tr>
+        <tr th:if="${#lists.isEmpty(orders)}"><td colspan="8" class="empty"><i class="bi bi-journal"></i>No purchase orders</td></tr></tbody></table></div></div>
+</main>
+</body>
+</html>

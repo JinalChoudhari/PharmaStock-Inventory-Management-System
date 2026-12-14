@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      th:replace="~{layout :: layout('Notifications', ~{::main})}">
+<body>
+<main>
+    <div class="d-flex justify-content-between mb-3"><span class="text-muted">Your latest 300 notifications</span>
+        <form method="post" th:action="@{/notifications/read-all}"><button class="btn btn-outline-primary btn-sm" type="submit"><i class="bi bi-check2-all"></i> Mark all as read</button></form></div>
+    <div class="card"><div class="list-group list-group-flush">
+        <div class="list-group-item d-flex gap-3 align-items-start" th:each="n : ${notifications}" th:classappend="${!n.readFlag} ? 'bg-light'">
+            <i class="bi bi-circle-fill mt-2" th:classappend="'prio-' + ${n.priority.name()}" style="font-size:.55rem"></i>
+            <div class="flex-grow-1"><div class="fw-semibold" th:text="${n.title}">title</div><div th:text="${n.message}">msg</div>
+                <div class="small text-muted"><span th:text="${@fmt.dateTime(n.createdAt)}">d</span> &middot; <span th:text="${n.priority}">p</span> &middot; <span th:text="${n.type}">t</span></div></div>
+            <div class="text-nowrap"><a class="btn btn-sm btn-outline-primary" th:if="${n.link}" th:href="@{/notifications/{id}/open(id=${n.id})}">Open</a>
+                <form class="d-inline" method="post" th:action="@{/notifications/{id}/read(id=${n.id})}" th:if="${!n.readFlag}"><button class="btn btn-sm btn-outline-secondary" type="submit">Mark read</button></form></div>
+        </div>
+        <div class="empty" th:if="${#lists.isEmpty(notifications)}"><i class="bi bi-bell"></i>No notifications yet</div>
+    </div></div>
+</main>
+</body>
+</html>

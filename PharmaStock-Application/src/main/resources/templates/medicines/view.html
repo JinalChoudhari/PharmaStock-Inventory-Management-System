@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      th:replace="~{layout :: layout('Medicine details', ~{::main})}">
+<body>
+<main>
+    <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
+        <div><h3 class="mb-0" th:text="${medicine.name}">Name</h3>
+            <span class="text-muted" th:text="${medicine.code + ' · ' + (medicine.genericName ?: '')}">code</span>
+            <span class="badge badge-soft-orange" th:if="${medicine.requiresPrescription}">Prescription only</span>
+            <span class="badge badge-soft-grey" th:unless="${medicine.active}">Inactive</span></div>
+        <div class="page-actions" sec:authorize="hasAnyRole('ADMIN','MANAGER')">
+            <a class="btn btn-outline-primary" th:href="@{/medicines/manage/{id}/edit(id=${medicine.id})}"><i class="bi bi-pencil"></i> Edit</a>
+            <a class="btn btn-outline-primary" th:href="@{/medicines/manage/{id}/barcode(id=${medicine.id})}"><i class="bi bi-upc"></i> Barcode labels</a>
+            <a class="btn btn-outline-primary" th:href="@{/inventory/batches/new}"><i class="bi bi-plus-lg"></i> Register batch</a>
+        </div>
+    </div>
+    <div class="row g-3 mb-3">
+        <div class="col-lg-4"><div class="card h-100"><div class="card-body"><dl class="kv mb-0">
+            <dt>Saleable stock (non-expired)</dt><dd class="fs-4 fw-bold" th:text="${saleable}">0</dd>
+            <dt>Category</dt><dd th:text="${medicine.category != null} ? ${medicine.category.name} : '-'">cat</dd>
+            <dt>Brand / manufacturer</dt><dd th:text="${(medicine.brand ?: '-') + ' / ' + (medicine.manufacturer ?: '-')}">b</dd>
+            <dt>Strength / form</dt><dd th:text="${(medicine.strength ?: '-') + ' / ' + (medicine.dosageForm ?: '-')}">s</dd>
+            <dt>Reorder level</dt><dd th:text="${medicine.reorderLevel}">10</dd></dl></div></div></div>
+        <div class="col-lg-4"><div class="card h-100"><div class="card-body"><dl class="kv mb-0">
+            <dt>Selling price</dt><dd class="fs-5" th:text="${@fmt.money(medicine.sellingPrice)}">0</dd>
+            <dt sec:authorize="hasAnyRole('ADMIN','MANAGER')">Purchase price (reference)</dt><dd sec:authorize="hasAnyRole('ADMIN','MANAGER')" th:text="${@fmt.money(medicine.purchasePrice)}">0</dd>
+            <dt>HSN / tax rate</dt><dd th:text="${(medicine.hsnCode ?: '-') + ' / ' + medicine.taxRate + '%'}">h</dd>
+            <dt>Barcode</dt><dd th:text="${medicine.barcode}">b</dd></dl></div></div></div>
+        <div class="col-lg-4"><div class="card h-100"><div class="card-header">Description</div><div class="card-body" th:text="${medicine.description ?: 'No description'}">desc</div></div></div>
+    </div>
+
+    <div class="card mb-3"><div class="card-header">Batches (FEFO order: earliest expiry is sold first)</div>
+        <div class="table-responsive"><table class="table">
+            <thead><tr><th>Batch</th><th>Expiry</th><th>Days left</th><th class="text-end">Saleable</th><th class="text-end">Quarantined</th><th class="text-end">Damaged</th><th>Supplier</th><th>Status</th></tr></thead>
+            <tbody>
+            <tr th:each="b : ${batches}" th:classappend="${b.expired} ? 'row-expired' : (${b.daysToExpiry <= 90} ? 'row-near' : '')">
+                <td><a th:href="@{/inventory/batches/{id}(id=${b.id})}" sec:authorize="hasAnyRole('ADMIN','MANAGER')" th:text="${b.batchNumber}">b</a>
+                    <span sec:authorize="!hasAnyRole('ADMIN','MANAGER')" th:text="${b.batchNumber}">b</span></td>
+                <td th:text="${@fmt.date(b.expiryDate)}">d</td><td th:text="${b.daysToExpiry}">0</td>
+                <td class="text-end" th:text="${b.saleableQty}">0</td><td class="text-end" th:text="${b.quarantinedQty}">0</td><td class="text-end" th:text="${b.damagedQty}">0</td>
+                <td th:text="${b.supplier != null} ? ${b.supplier.name} : '-'">s</td>
+                <td><span class="badge badge-soft-red" th:if="${b.expired}">Expired - blocked</span>
+                    <span class="badge badge-soft-orange" th:if="${!b.expired and b.daysToExpiry <= 90}">Near expiry</span>
+                    <span class="badge badge-soft-green" th:if="${!b.expired and b.daysToExpiry > 90}">OK</span></td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(batches)}"><td colspan="8" class="empty">No batches received yet</td></tr>
+            </tbody></table></div></div>
+
+    <div class="card" sec:authorize="hasAnyRole('ADMIN','MANAGER')"><div class="card-header">Recent stock movements</div>
+        <div class="table-responsive"><table class="table table-hover">
+            <thead><tr><th>Date</th><th>Type</th><th>Batch</th><th class="text-end">Change</th><th class="text-end">Balance</th><th>Note</th></tr></thead>
+            <tbody><tr th:each="m : ${movements}">
+                <td th:text="${@fmt.dateTime(m.createdAt)}">d</td><td><span class="badge badge-soft-grey" th:text="${m.type}">t</span></td>
+                <td th:text="${m.batch != null} ? ${m.batch.batchNumber} : '-'">b</td>
+                <td class="text-end fw-semibold" th:classappend="${m.quantity < 0} ? 'text-danger' : 'text-success'" th:text="${m.quantity > 0 ? '+' + m.quantity : m.quantity}">0</td>
+                <td class="text-end" th:text="${m.balanceAfter}">0</td><td class="small text-muted" th:text="${m.note}">n</td></tr>
+            <tr th:if="${#lists.isEmpty(movements)}"><td colspan="6" class="empty">No movements</td></tr></tbody></table></div></div>
+</main>
+</body>
+</html>

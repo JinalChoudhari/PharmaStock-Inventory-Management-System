@@ -1,0 +1,30 @@
+PharmaStock - database setup
+============================
+
+You have TWO ways to get a database. Pick ONE.
+
+OPTION A - let the application do everything (recommended, zero SQL needed)
+--------------------------------------------------------------------------
+1. Install MySQL 8 (or MariaDB 10.5+) and make sure it is running.
+2. Copy PharmaStock-Application/.env.example to PharmaStock-Application/.env and fill in
+   DB_USERNAME / DB_PASSWORD (and DB_HOST / DB_PORT / DB_NAME if different).
+3. Start the application. Because the JDBC URL contains createDatabaseIfNotExist=true and
+   spring.jpa.hibernate.ddl-auto=update, the database and all tables are created on first start.
+   If the users table is empty and SEED_DEMO_DATA=true, db/sample_data.sql (demo data) is loaded once.
+
+OPTION B - create the schema yourself with the SQL scripts
+----------------------------------------------------------
+    mysql -u <user> -p < Database/pharmastock_db.sql          # creates database "pharmastock" + all tables
+    mysql -u <user> -p pharmastock < Database/sample_data.sql  # OPTIONAL demo data (empty database only)
+
+Notes
+-----
+* pharmastock_db.sql is non-destructive: every statement is CREATE ... IF NOT EXISTS. It never drops or
+  deletes anything, so it can be run against an existing PharmaStock database safely.
+* To use another database name, edit the first two lines of pharmastock_db.sql (CREATE DATABASE / USE)
+  and set DB_NAME in .env.
+* sample_data.sql must only be loaded into an EMPTY database (it inserts fixed ids). Its dates are relative
+  to the moment it runs (expiry dates, sales history), so the demo always looks current.
+* If you load the demo data manually, set SEED_DEMO_DATA=false in .env so the app does not try again.
+* Demo logins: admin / Admin@123, manager / Manager@123, staff / Staff@123 (also neha / Staff@123).
+* Never commit the real .env file. Credentials are read only from environment variables / .env.

@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      th:replace="~{layout :: layout('Batches', ~{::main})}">
+<body>
+<main>
+    <div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-3">
+        <form class="filter-bar" method="get">
+            <div><label class="form-label">Search</label><input class="form-control" name="q" th:value="${q}" placeholder="Medicine or batch no."></div>
+            <div><label class="form-label">View</label><select class="form-select" name="status">
+                <option value="ALL" th:selected="${status == 'ALL'}">All batches</option><option value="SALEABLE" th:selected="${status == 'SALEABLE'}">Saleable</option>
+                <option value="NEAR" th:selected="${status == 'NEAR'}">Near expiry</option><option value="EXPIRED" th:selected="${status == 'EXPIRED'}">Expired</option>
+                <option value="QUARANTINED" th:selected="${status == 'QUARANTINED'}">Has quarantined stock</option><option value="EMPTY" th:selected="${status == 'EMPTY'}">Empty</option></select></div>
+            <div><label class="form-label">Near-expiry window</label><select class="form-select" name="days">
+                <option value="30" th:selected="${days == 30}">30 days</option><option value="60" th:selected="${days == 60}">60 days</option><option value="90" th:selected="${days == 90}">90 days</option>
+                <option th:if="${days != 30 and days != 60 and days != 90}" th:value="${days}" th:text="${days} + ' days'" selected></option></select></div>
+            <div><button class="btn btn-primary" type="submit"><i class="bi bi-funnel"></i> Apply</button></div>
+        </form>
+        <a class="btn btn-primary" th:href="@{/inventory/batches/new}"><i class="bi bi-plus-lg"></i> Register batch</a>
+    </div>
+    <div class="card"><div class="table-responsive"><table class="table table-hover">
+        <thead><tr><th>Medicine</th><th>Batch</th><th>Supplier</th><th>Mfg</th><th>Expiry</th><th class="text-end">Days</th><th class="text-end">Saleable</th><th class="text-end">Quarantined</th><th class="text-end">Damaged</th><th>Status</th></tr></thead>
+        <tbody>
+        <tr th:each="b : ${batches}" th:classappend="${b.expired} ? 'row-expired' : (${b.daysToExpiry <= days} ? 'row-near' : '')">
+            <td><a th:href="@{/medicines/{id}(id=${b.medicine.id})}" th:text="${b.medicine.name}">m</a></td>
+            <td><a class="fw-semibold" th:href="@{/inventory/batches/{id}(id=${b.id})}" th:text="${b.batchNumber}">b</a></td>
+            <td th:text="${b.supplier != null} ? ${b.supplier.name} : '-'">s</td><td th:text="${@fmt.date(b.manufacturingDate)}">m</td><td th:text="${@fmt.date(b.expiryDate)}">e</td>
+            <td class="text-end" th:text="${b.daysToExpiry}">0</td><td class="text-end fw-bold" th:text="${b.saleableQty}">0</td>
+            <td class="text-end" th:text="${b.quarantinedQty}">0</td><td class="text-end" th:text="${b.damagedQty}">0</td>
+            <td><span class="badge badge-soft-red" th:if="${b.expired}">Expired</span><span class="badge badge-soft-orange" th:if="${!b.expired and b.daysToExpiry <= days}">Near expiry</span>
+                <span class="badge badge-soft-green" th:if="${!b.expired and b.daysToExpiry > days}">OK</span></td>
+        </tr>
+        <tr th:if="${#lists.isEmpty(batches)}"><td colspan="10" class="empty">No batches match</td></tr></tbody></table></div></div>
+</main>
+</body>
+</html>

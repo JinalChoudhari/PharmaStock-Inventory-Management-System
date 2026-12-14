@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      th:replace="~{layout :: layout('Administrator Dashboard', ~{::main})}">
+<body>
+<main>
+    <div class="soft-green rounded-3 p-3 mb-3 d-flex flex-wrap justify-content-between align-items-center gap-2">
+        <div><h4 class="mb-0">Welcome, <span th:text="${me.fullName}">Admin</span></h4>
+            <span class="text-muted">Full overview of stock, sales, purchasing and system activity.</span></div>
+        <div class="page-actions">
+            <a class="btn btn-primary" th:href="@{/sales/new}"><i class="bi bi-cart-plus"></i> New sale</a>
+            <a class="btn btn-outline-primary" th:href="@{/purchases/new}"><i class="bi bi-truck"></i> New purchase</a>
+            <a class="btn btn-outline-primary" th:href="@{/users/new}"><i class="bi bi-person-plus"></i> Add user</a>
+        </div>
+    </div>
+    <div class="row row-cols-2 row-cols-md-3 row-cols-xl-5 g-3 mb-3">
+        <th:block th:replace="~{dashboard/_parts :: stat('capsule','Total medicines',${d['totalMedicines']},'','/medicines')}"></th:block>
+        <th:block th:replace="~{dashboard/_parts :: stat('boxes','Units in stock',${d['totalStock']},'','/inventory')}"></th:block>
+        <th:block th:replace="~{dashboard/_parts :: stat('exclamation-triangle','Low-stock medicines',${d['lowStock']},'warn','/alerts/low-stock')}"></th:block>
+        <th:block th:replace="~{dashboard/_parts :: stat('x-octagon','Out of stock',${d['outOfStock']},'danger','/alerts/low-stock')}"></th:block>
+        <th:block th:replace="~{dashboard/_parts :: stat('hourglass-split','Near-expiry batches',${d['nearExpiry']},'warn','/alerts/expiry')}"></th:block>
+        <th:block th:replace="~{dashboard/_parts :: stat('calendar-x','Expired batches',${d['expired']},'danger','/alerts/expiry')}"></th:block>
+        <th:block th:replace="~{dashboard/_parts :: stat('currency-rupee','Today\'s sales',${@fmt.money(d['todaySales'])},'','/sales')}"></th:block>
+        <th:block th:replace="~{dashboard/_parts :: stat('graph-up-arrow','Revenue this month',${@fmt.money(d['monthRevenue'])},'','/reports/sales_summary')}"></th:block>
+        <th:block th:replace="~{dashboard/_parts :: stat('journal-check','Pending purchase orders',${d['pendingPOs']},'warn','/purchases?status=PENDING')}"></th:block>
+        <th:block th:replace="~{dashboard/_parts :: stat('arrow-return-left','Returns awaiting approval',${d['pendingReturns']},'warn','/returns/customer')}"></th:block>
+    </div>
+
+    <th:block th:replace="~{dashboard/_parts :: charts}"></th:block>
+
+    <div class="row g-3 mb-3">
+        <div class="col-lg-7"><th:block th:replace="~{dashboard/_parts :: recentSales(${d['recentSales']})}"></th:block></div>
+        <div class="col-lg-5">
+            <div class="card h-100">
+                <div class="card-header d-flex justify-content-between"><span>Recently added medicines</span><a th:href="@{/medicines}" class="small">View all</a></div>
+                <ul class="list-group list-group-flush">
+                    <li class="list-group-item d-flex justify-content-between" th:each="m : ${d['recentMedicines']}">
+                        <a th:href="@{/medicines/{id}(id=${m.id})}" th:text="${m.name}">Name</a><span class="text-muted small" th:text="${m.code}">code</span>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+    <div class="row g-3">
+        <div class="col-lg-6">
+            <div class="card h-100"><div class="card-header d-flex justify-content-between"><span>Latest purchases</span><a th:href="@{/purchases}" class="small">View all</a></div>
+                <ul class="list-group list-group-flush">
+                    <li class="list-group-item d-flex justify-content-between" th:each="p : ${d['recentPurchases']}">
+                        <span><a th:href="@{/purchases/{id}(id=${p.id})}" th:text="${p.poNumber}">PO</a> <small class="text-muted" th:text="${p.supplier.name}">supplier</small></span>
+                        <span><span class="badge badge-soft-green" th:text="${p.status.label}">status</span> <span th:text="${@fmt.money(p.grandTotal)}">0</span></span>
+                    </li>
+                </ul></div>
+        </div>
+        <div class="col-lg-6">
+            <div class="card h-100"><div class="card-header d-flex justify-content-between"><span>Recent activity</span><a th:href="@{/logs}" class="small">Audit log</a></div>
+                <ul class="list-group list-group-flush">
+                    <li class="list-group-item small" th:each="l : ${d['recentLogs']}">
+                        <span class="badge badge-soft-grey" th:text="${l.action}">ACTION</span>
+                        <span th:text="${l.description}">desc</span>
+                        <div class="text-muted" th:text="${l.username + ' - ' + @fmt.dateTime(l.createdAt)}">who</div>
+                    </li>
+                </ul></div>
+        </div>
+    </div>
+</main>
+</body>
+</html>

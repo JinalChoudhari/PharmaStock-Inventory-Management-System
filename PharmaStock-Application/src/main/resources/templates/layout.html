@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      th:fragment="layout(title, content)">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="_csrf" th:content="${_csrf.token}"/>
+    <meta name="_csrf_header" th:content="${_csrf.headerName}"/>
+    <title th:text="${title} + ' | PharmaStock'">PharmaStock</title>
+    <link rel="stylesheet" th:href="@{/vendor/bootstrap/css/bootstrap.min.css}">
+    <link rel="stylesheet" th:href="@{/vendor/bootstrap-icons/bootstrap-icons.min.css}">
+    <link rel="stylesheet" th:href="@{/css/pharmastock.css}">
+    <script th:src="@{/vendor/bootstrap/js/bootstrap.bundle.min.js}"></script>
+    <script th:src="@{/js/app.js}"></script>
+</head>
+<body>
+
+<!-- ===== sidebar ===== -->
+<aside class="ps-sidebar">
+    <a class="ps-brand" th:href="@{/dashboard}">
+        <span class="logo"><i class="bi bi-capsule-pill"></i></span>
+        <span class="name">PharmaStock<small th:text="${pharmacy != null} ? ${pharmacy.name} : ''">Pharmacy</small></span>
+    </a>
+    <nav class="ps-nav">
+        <th:block th:replace="~{fragments :: navlink('/dashboard','speedometer2','Dashboard',true)}"></th:block>
+
+        <details th:open="${#strings.startsWith(currentPath,'/medicines') or #strings.startsWith(currentPath,'/categories')}">
+            <summary><i class="bi bi-capsule"></i> Medicines</summary>
+            <div class="sub">
+                <th:block th:replace="~{fragments :: navlink('/medicines','list-ul','Medicine List',false)}"></th:block>
+                <th:block sec:authorize="hasAnyRole('ADMIN','MANAGER')"><th:block th:replace="~{fragments :: navlink('/categories','tags','Categories',false)}"></th:block></th:block>
+            </div>
+        </details>
+
+        <details sec:authorize="hasAnyRole('ADMIN','MANAGER')" th:open="${#strings.startsWith(currentPath,'/inventory')}">
+            <summary><i class="bi bi-boxes"></i> Inventory</summary>
+            <div class="sub">
+                <th:block th:replace="~{fragments :: navlink('/inventory','bar-chart-steps','Stock Overview',true)}"></th:block>
+                <th:block th:replace="~{fragments :: navlink('/inventory/batches','upc-scan','Batches',false)}"></th:block>
+                <th:block th:replace="~{fragments :: navlink('/inventory/adjustments','sliders','Adjustments',false)}"></th:block>
+                <th:block th:replace="~{fragments :: navlink('/inventory/movements','arrow-left-right','Stock Movements',false)}"></th:block>
+            </div>
+        </details>
+
+        <details sec:authorize="hasAnyRole('ADMIN','MANAGER')" th:open="${#strings.startsWith(currentPath,'/purchases')}">
+            <summary><i class="bi bi-truck"></i> Purchases</summary>
+            <div class="sub">
+                <th:block th:replace="~{fragments :: navlink('/purchases','journal-text','Purchase Orders',true)}"></th:block>
+                <th:block th:replace="~{fragments :: navlink('/purchases/new','plus-circle','New Purchase Order',true)}"></th:block>
+                <th:block th:replace="~{fragments :: navlink('/purchases?status=PENDING','box-arrow-in-down','Receive Stock',true)}"></th:block>
+            </div>
+        </details>
+
+        <details th:open="${#strings.startsWith(currentPath,'/sales')}">
+            <summary><i class="bi bi-receipt"></i> Sales</summary>
+            <div class="sub">
+                <th:block th:replace="~{fragments :: navlink('/sales/new','cart-plus','New Sale',true)}"></th:block>
+                <th:block th:replace="~{fragments :: navlink('/sales','clock-history','Sales History / Invoices',true)}"></th:block>
+            </div>
+        </details>
+
+        <th:block sec:authorize="hasAnyRole('ADMIN','MANAGER')"><th:block th:replace="~{fragments :: navlink('/suppliers','building','Suppliers',false)}"></th:block></th:block>
+        <th:block th:replace="~{fragments :: navlink('/customers','people','Customers',false)}"></th:block>
+
+        <details th:open="${#strings.startsWith(currentPath,'/returns')}">
+            <summary><i class="bi bi-arrow-return-left"></i> Returns</summary>
+            <div class="sub">
+                <th:block th:replace="~{fragments :: navlink('/returns/customer','person-up','Customer Returns',false)}"></th:block>
+                <th:block sec:authorize="hasAnyRole('ADMIN','MANAGER')"><th:block th:replace="~{fragments :: navlink('/returns/supplier','building-up','Supplier Returns',false)}"></th:block></th:block>
+            </div>
+        </details>
+
+        <details th:open="${#strings.startsWith(currentPath,'/alerts') or #strings.startsWith(currentPath,'/notifications')}">
+            <summary><i class="bi bi-bell"></i> Alerts</summary>
+            <div class="sub">
+                <th:block th:replace="~{fragments :: navlink('/alerts/low-stock','exclamation-triangle','Low Stock',false)}"></th:block>
+                <th:block th:replace="~{fragments :: navlink('/alerts/expiry','hourglass-split','Expiry',false)}"></th:block>
+                <th:block th:replace="~{fragments :: navlink('/notifications','bell','Notifications',false)}"></th:block>
+            </div>
+        </details>
+
+        <th:block sec:authorize="hasAnyRole('ADMIN','MANAGER')"><th:block th:replace="~{fragments :: navlink('/reports','graph-up','Reports',false)}"></th:block></th:block>
+
+        <th:block sec:authorize="hasRole('ADMIN')">
+            <div class="section">Administration</div>
+            <th:block th:replace="~{fragments :: navlink('/users','person-gear','Users',false)}"></th:block>
+            <details th:open="${#strings.startsWith(currentPath,'/settings')}">
+                <summary><i class="bi bi-gear"></i> Settings</summary>
+                <div class="sub">
+                    <th:block th:replace="~{fragments :: navlink('/settings/profile','shop','Pharmacy Profile',false)}"></th:block>
+                    <th:block th:replace="~{fragments :: navlink('/settings/system','sliders2','System Settings',false)}"></th:block>
+                </div>
+            </details>
+            <th:block th:replace="~{fragments :: navlink('/logs','shield-check','Activity Logs',false)}"></th:block>
+        </th:block>
+    </nav>
+</aside>
+
+<!-- ===== main ===== -->
+<div class="ps-main">
+    <header class="ps-topbar">
+        <button class="btn btn-outline-secondary btn-sm sidebar-toggle" id="sidebarToggle" type="button"><i class="bi bi-list"></i></button>
+        <h1 th:text="${title}">Page</h1>
+        <div class="ms-auto d-flex align-items-center gap-3">
+            <div class="dropdown">
+                <button class="btn btn-link text-dark bell p-1" data-bs-toggle="dropdown" data-bs-auto-close="outside" type="button" aria-label="Notifications">
+                    <i class="bi bi-bell fs-5"></i>
+                    <span class="count" th:if="${unreadCount > 0}" th:text="${unreadCount > 99} ? '99+' : ${unreadCount}">0</span>
+                </button>
+                <div class="dropdown-menu dropdown-menu-end notif-menu shadow">
+                    <div class="d-flex justify-content-between align-items-center px-3 py-2 border-bottom">
+                        <strong>Notifications</strong>
+                        <form th:action="@{/notifications/read-all}" method="post" class="m-0">
+                            <button class="btn btn-link btn-sm p-0" type="submit">Mark all read</button>
+                        </form>
+                    </div>
+                    <div th:if="${#lists.isEmpty(bellNotifications)}" class="empty py-4">You're all caught up</div>
+                    <a th:each="n : ${bellNotifications}" class="notif-item" th:classappend="${(!n.readFlag ? 'unread ' : '') + n.priority.name()}"
+                       th:href="@{/notifications/{id}/open(id=${n.id})}">
+                        <div class="fw-semibold"><i class="bi bi-circle-fill me-1" th:classappend="'prio-' + ${n.priority.name()}" style="font-size:.5rem"></i><span th:text="${n.title}">Title</span></div>
+                        <div th:text="${n.message}">message</div>
+                        <div class="time" th:text="${@fmt.dateTime(n.createdAt)}">time</div>
+                    </a>
+                    <a class="d-block text-center py-2 small" th:href="@{/notifications}">View all notifications</a>
+                </div>
+            </div>
+            <div class="dropdown" th:if="${me != null}">
+                <button class="btn btn-light border d-flex align-items-center gap-2" data-bs-toggle="dropdown" type="button">
+                    <i class="bi bi-person-circle fs-5 text-primary"></i>
+                    <span class="d-none d-md-block text-start lh-1"><span class="fw-semibold" th:text="${me.fullName}">Name</span><br>
+                        <small class="text-muted" th:text="${me.roleName}">ROLE</small></span>
+                </button>
+                <ul class="dropdown-menu dropdown-menu-end">
+                    <li><a class="dropdown-item" th:href="@{/account}"><i class="bi bi-person me-2"></i>My account</a></li>
+                    <li><hr class="dropdown-divider"></li>
+                    <li>
+                        <form th:action="@{/logout}" method="post" class="m-0">
+                            <button class="dropdown-item" type="submit"><i class="bi bi-box-arrow-right me-2"></i>Sign out</button>
+                        </form>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </header>
+
+    <div class="ps-content">
+        <div class="alert alert-success alert-dismissible fade show" role="alert" data-autohide th:if="${success}">
+            <i class="bi bi-check-circle me-1"></i><span th:text="${success}">Saved</span>
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+        <div class="alert alert-danger alert-dismissible fade show" role="alert" th:if="${error}">
+            <i class="bi bi-exclamation-octagon me-1"></i><span th:text="${error}">Error</span>
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+        <th:block th:replace="${content}"></th:block>
+    </div>
+    <footer class="ps-footer">PharmaStock &middot; Pharmacy Inventory Management &middot; <span th:text="${pharmacy != null} ? ${pharmacy.name} : ''"></span></footer>
+</div>
+</body>
+</html>

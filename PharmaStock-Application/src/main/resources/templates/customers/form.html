@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      th:replace="~{layout :: layout('Customer', ~{::main})}">
+<body>
+<main>
+    <form th:action="@{/customers/save}" th:object="${customer}" method="post" class="card" style="max-width:760px">
+        <div class="card-header" th:text="*{id == null} ? 'Register customer' : 'Edit customer'">Customer</div>
+        <div class="card-body row g-3">
+            <input type="hidden" th:field="*{id}">
+            <div class="col-md-6"><label class="form-label">Name *</label><input class="form-control" th:field="*{name}" th:errorclass="is-invalid"><div class="invalid-feedback" th:errors="*{name}"></div></div>
+            <div class="col-md-6"><label class="form-label">Phone *</label><input class="form-control" th:field="*{phone}" th:errorclass="is-invalid"><div class="invalid-feedback" th:errors="*{phone}"></div></div>
+            <div class="col-md-6"><label class="form-label">Email</label><input class="form-control" th:field="*{email}" th:errorclass="is-invalid"><div class="invalid-feedback" th:errors="*{email}"></div></div>
+            <div class="col-md-6"><label class="form-label">Address</label><input class="form-control" th:field="*{address}"></div>
+            <div class="col-12 form-text">Only the details needed for pharmacy operations are collected.</div>
+        </div>
+        <div class="card-footer bg-transparent d-flex gap-2"><button class="btn btn-primary" type="submit">Save customer</button><a class="btn btn-outline-secondary" th:href="@{/customers}">Cancel</a></div>
+    </form>
+</main>
+</body>
+</html>

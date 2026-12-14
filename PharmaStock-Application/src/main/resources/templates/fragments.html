@@ -1,0 +1,10 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<body>
+<!-- sidebar link helper: exact=true matches the path exactly, otherwise by prefix -->
+<a th:fragment="navlink(href, icon, label, exact)" class="nav-link" th:href="@{${href}}"
+   th:classappend="${(exact ? currentPath == href : #strings.startsWith(currentPath, href)) ? 'active' : ''}">
+    <i th:class="'bi bi-' + ${icon}"></i><span th:text="${label}">Label</span>
+</a>
+</body>
+</html>

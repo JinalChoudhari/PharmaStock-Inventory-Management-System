@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      th:replace="~{layout :: layout('Report', ~{::main})}">
+<body>
+<main>
+    <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
+        <div><h4 class="mb-0" th:text="${report.title}">Report</h4><span class="text-muted" th:text="${report.subtitle}">sub</span></div>
+        <div class="page-actions no-print">
+            <a class="btn btn-outline-secondary" th:href="@{/reports}"><i class="bi bi-arrow-left"></i> All reports</a>
+            <button class="btn btn-outline-secondary" type="button" data-print><i class="bi bi-printer"></i> Print</button>
+            <a class="btn btn-outline-danger" th:href="@{/reports/{k}/export(k=${keyName},format='pdf',from=${filter.from},to=${filter.to},categoryId=${filter.categoryId},supplierId=${filter.supplierId},q=${filter.q},period=${filter.period},days=${filter.days})}"><i class="bi bi-file-earmark-pdf"></i> PDF</a>
+            <a class="btn btn-outline-success" th:href="@{/reports/{k}/export(k=${keyName},format='xlsx',from=${filter.from},to=${filter.to},categoryId=${filter.categoryId},supplierId=${filter.supplierId},q=${filter.q},period=${filter.period},days=${filter.days})}"><i class="bi bi-file-earmark-excel"></i> Excel</a>
+        </div>
+    </div>
+    <form class="card mb-3 no-print" method="get" th:action="@{/reports/{k}(k=${keyName})}">
+        <div class="card-body filter-bar">
+            <div th:if="${key.group != 'Inventory' or key.name() == 'STOCK_MOVEMENT'}"><label class="form-label">From</label><input type="date" class="form-control" name="from" th:value="${filter.from}"></div>
+            <div th:if="${key.group != 'Inventory' or key.name() == 'STOCK_MOVEMENT'}"><label class="form-label">To</label><input type="date" class="form-control" name="to" th:value="${filter.to}"></div>
+            <div th:if="${key.group != 'Purchases'}"><label class="form-label">Medicine search</label><input class="form-control" name="q" th:value="${filter.q}" placeholder="Name or batch"></div>
+            <div th:if="${key.group != 'Purchases' and key.name() != 'PAYMENT_METHOD' and key.name() != 'RETURNS' and key.name() != 'SALES_SUMMARY'}"><label class="form-label">Category</label>
+                <select class="form-select" name="categoryId"><option value="0">All</option><option th:each="c : ${categories}" th:value="${c.id}" th:text="${c.name}" th:selected="${c.id == filter.categoryId}"></option></select></div>
+            <div th:if="${key.group == 'Purchases' or key.name() == 'BATCH_STOCK'}"><label class="form-label">Supplier</label>
+                <select class="form-select" name="supplierId"><option value="0">All</option><option th:each="s : ${suppliers}" th:value="${s.id}" th:text="${s.name}" th:selected="${s.id == filter.supplierId}"></option></select></div>
+            <div th:if="${key.name() == 'SALES_SUMMARY'}"><label class="form-label">Group by</label>
+                <select class="form-select" name="period"><option value="DAILY" th:selected="${filter.period == 'DAILY'}">Daily</option><option value="WEEKLY" th:selected="${filter.period == 'WEEKLY'}">Weekly</option><option value="MONTHLY" th:selected="${filter.period == 'MONTHLY'}">Monthly</option></select></div>
+            <div th:if="${key.name() == 'EXPIRY'}"><label class="form-label">Expiring within</label>
+                <select class="form-select" name="days"><option value="30" th:selected="${filter.days == 30}">30 days</option><option value="60" th:selected="${filter.days == 60}">60 days</option><option value="90" th:selected="${filter.days == 90}">90 days</option></select></div>
+            <div><button class="btn btn-primary" type="submit"><i class="bi bi-funnel"></i> Run report</button></div>
+        </div>
+    </form>
+    <div class="card"><div class="table-responsive"><table class="table table-hover table-sm">
+        <thead><tr><th th:each="h : ${report.headers}" th:text="${h}">h</th></tr></thead>
+        <tbody>
+            <tr th:each="row : ${report.rows}"><td th:each="c : ${row}" th:text="${c}" th:classappend="${c.matches('^-?[0-9][0-9,.]*$')} ? 'text-end'">c</td></tr>
+            <tr th:if="${#lists.isEmpty(report.rows)}"><td th:colspan="${#lists.size(report.headers)}" class="empty"><i class="bi bi-inbox"></i>No records for the selected filters</td></tr>
+        </tbody>
+        <tfoot th:if="${report.footer != null and !#lists.isEmpty(report.rows)}"><tr><td th:each="c : ${report.footer}" th:text="${c}" th:classappend="${c.matches('^-?[0-9][0-9,.]*$')} ? 'text-end'">f</td></tr></tfoot>
+    </table></div></div>
+    <p class="text-muted small mt-2"><span th:text="${#lists.size(report.rows)}">0</span> row(s)</p>
+</main>
+</body>
+</html>

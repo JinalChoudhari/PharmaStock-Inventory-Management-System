@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      th:replace="~{layout :: layout('System Settings', ~{::main})}">
+<body>
+<main>
+    <form th:action="@{/settings/system}" th:object="${form}" method="post" class="card" style="max-width:860px">
+        <div class="card-header">System settings</div>
+        <div class="card-body row g-3">
+            <div class="col-md-6"><label class="form-label">Invoice number prefix</label><input class="form-control" th:field="*{invoicePrefix}" maxlength="10">
+                <div class="form-text">Invoices look like <code>INV-2026-000001</code>. Next number: <strong th:text="*{invoiceCounter + 1}">1</strong></div></div>
+            <div class="col-md-6"><label class="form-label">Purchase order prefix</label><input class="form-control" th:field="*{poPrefix}" maxlength="10"></div>
+            <div class="col-md-4"><label class="form-label">Expiry alert period (days)</label><input type="number" min="1" max="365" class="form-control" th:field="*{expiryAlertDays}">
+                <div class="form-text">Batches expiring within this period raise near-expiry alerts.</div></div>
+            <div class="col-md-4"><label class="form-label">Default reorder level</label><input type="number" min="0" class="form-control" th:field="*{defaultReorderLevel}"></div>
+            <div class="col-md-4"></div>
+            <div class="col-md-4"><label class="form-label">Max discount - Pharmacy Staff (%)</label><input type="number" step="0.01" min="0" max="100" class="form-control" th:field="*{maxStaffDiscountPercent}"></div>
+            <div class="col-md-4"><label class="form-label">Max discount - Manager/Admin (%)</label><input type="number" step="0.01" min="0" max="100" class="form-control" th:field="*{maxManagerDiscountPercent}"></div>
+        </div>
+        <div class="card-footer bg-transparent"><button class="btn btn-primary" type="submit">Save settings</button></div>
+    </form>
+    <div class="card mt-3" style="max-width:860px"><div class="card-body small text-muted">
+        Session timeout (30 minutes of inactivity), password hashing (BCrypt), CSRF protection and role permissions are enforced by Spring Security and configured in
+        <code>application.properties</code> / <code>SecurityConfig</code>. Currency is INR (&#8377;) and prices are tax-exclusive; tax is added per medicine's tax rate.</div></div>
+</main>
+</body>
+</html>

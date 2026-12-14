@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      th:replace="~{layout :: layout('User Management', ~{::main})}">
+<body>
+<main>
+    <div class="d-flex justify-content-between mb-3"><span class="text-muted">Create accounts, assign roles, deactivate users and reset passwords.</span>
+        <a class="btn btn-primary" th:href="@{/users/new}"><i class="bi bi-person-plus"></i> Add user</a></div>
+    <div class="card"><div class="table-responsive"><table class="table table-hover align-middle">
+        <thead><tr><th>Name</th><th>Username</th><th>Email</th><th>Role</th><th>Status</th><th>Created</th><th>Last login</th><th></th></tr></thead>
+        <tbody><tr th:each="u : ${users}">
+            <td class="fw-semibold" th:text="${u.fullName}">n</td><td th:text="${u.username}">u</td><td th:text="${u.email}">e</td>
+            <td><span class="badge badge-soft-green" th:text="${u.role.displayName}">r</span></td>
+            <td><span class="badge" th:classappend="${u.active} ? 'badge-soft-green' : 'badge-soft-red'" th:text="${u.active} ? 'Active' : 'Deactivated'">s</span></td>
+            <td th:text="${@fmt.date(u.createdAt != null ? u.createdAt.toLocalDate() : null)}">c</td><td th:text="${@fmt.dateTime(u.lastLogin)}">l</td>
+            <td class="text-end text-nowrap">
+                <a class="btn btn-sm btn-outline-primary" th:href="@{/users/{id}/edit(id=${u.id})}" title="Edit"><i class="bi bi-pencil"></i></a>
+                <form class="d-inline" method="post" th:action="@{/users/{id}/toggle(id=${u.id})}" data-confirm="Change this account's status?">
+                    <button class="btn btn-sm btn-outline-secondary" type="submit" th:title="${u.active} ? 'Deactivate' : 'Activate'"><i class="bi bi-power"></i></button></form>
+                <div class="dropdown d-inline"><button class="btn btn-sm btn-outline-secondary" data-bs-toggle="dropdown" data-bs-auto-close="outside" type="button" title="Reset password"><i class="bi bi-key"></i></button>
+                    <div class="dropdown-menu dropdown-menu-end p-3" style="min-width:260px"><form method="post" th:action="@{/users/{id}/reset-password(id=${u.id})}" data-confirm="Reset this user's password? Their sessions will end.">
+                        <label class="form-label">New temporary password</label><input type="password" class="form-control mb-2" name="newPassword" minlength="8" required autocomplete="new-password">
+                        <button class="btn btn-sm btn-primary" type="submit">Reset password</button></form></div></div>
+            </td></tr></tbody></table></div></div>
+</main>
+</body>
+</html>

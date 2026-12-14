@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      th:replace="~{layout :: layout('User', ~{::main})}">
+<body>
+<main>
+    <form th:action="@{/users/save}" th:object="${form}" method="post" class="card" style="max-width:820px">
+        <div class="card-header" th:text="*{id == null} ? 'Add user' : 'Edit user'">User</div>
+        <div class="card-body row g-3"><input type="hidden" th:field="*{id}">
+            <div class="col-md-6"><label class="form-label">Full name *</label><input class="form-control" th:field="*{fullName}" th:errorclass="is-invalid"><div class="invalid-feedback" th:errors="*{fullName}"></div></div>
+            <div class="col-md-6"><label class="form-label">Username *</label><input class="form-control" th:field="*{username}" th:errorclass="is-invalid" autocomplete="off"><div class="invalid-feedback" th:errors="*{username}"></div></div>
+            <div class="col-md-6"><label class="form-label">Email *</label><input class="form-control" th:field="*{email}" th:errorclass="is-invalid"><div class="invalid-feedback" th:errors="*{email}"></div></div>
+            <div class="col-md-6"><label class="form-label">Role *</label><select class="form-select" th:field="*{roleId}" th:errorclass="is-invalid"><option value="">Select role</option>
+                <option th:each="r : ${roles}" th:value="${r.id}" th:text="${r.displayName}"></option></select><div class="invalid-feedback" th:errors="*{roleId}"></div></div>
+            <div class="col-md-6" th:if="*{id == null}"><label class="form-label">Initial password *</label><input type="password" class="form-control" th:field="*{password}" autocomplete="new-password">
+                <div class="form-text">Minimum 8 characters, with a letter and a digit. Stored only as a BCrypt hash.</div></div>
+            <div class="col-md-6 d-flex align-items-end"><div class="form-check form-switch"><input class="form-check-input" type="checkbox" th:field="*{active}"><label class="form-check-label" for="active">Account active</label></div></div>
+        </div>
+        <div class="card-footer bg-transparent d-flex gap-2"><button class="btn btn-primary" type="submit">Save user</button><a class="btn btn-outline-secondary" th:href="@{/users}">Cancel</a></div>
+    </form>
+    <div class="card mt-3" style="max-width:820px"><div class="card-header">What each role can do</div><div class="card-body small">
+        <p class="mb-1"><strong>Administrator</strong> - everything, including users, settings, financial reports and the audit log.</p>
+        <p class="mb-1"><strong>Pharmacy Manager</strong> - medicines, suppliers, batches, purchasing &amp; receiving, adjustments, return approval, sales and inventory reports.</p>
+        <p class="mb-0"><strong>Pharmacy Staff</strong> - search medicines, register customers, bill sales, raise customer returns and see their own invoices.</p></div></div>
+</main>
+</body>
+</html>

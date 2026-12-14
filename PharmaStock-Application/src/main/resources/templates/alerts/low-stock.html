@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      th:replace="~{layout :: layout('Low Stock Alerts', ~{::main})}">
+<body>
+<main>
+    <div class="row g-3">
+        <div class="col-12"><div class="card"><div class="card-header text-danger"><i class="bi bi-x-octagon"></i> Out of stock (<span th:text="${#lists.size(out)}">0</span>)</div>
+            <div class="table-responsive"><table class="table table-hover"><thead><tr><th>Medicine</th><th>Category</th><th class="text-end">Expired on shelf</th><th class="text-end">Quarantined</th><th class="text-end">Reorder level</th><th></th></tr></thead>
+                <tbody><tr th:each="r : ${out}"><td><a th:href="@{/medicines/{id}(id=${r.medicine.id})}" th:text="${r.medicine.name}">m</a></td>
+                    <td th:text="${r.medicine.category != null} ? ${r.medicine.category.name} : '-'">c</td><td class="text-end" th:text="${r.expiredOnShelf}">0</td><td class="text-end" th:text="${r.quarantined}">0</td>
+                    <td class="text-end" th:text="${r.medicine.reorderLevel}">0</td>
+                    <td class="text-end"><a class="btn btn-sm btn-primary" sec:authorize="hasAnyRole('ADMIN','MANAGER')" th:href="@{/purchases/new}">Reorder</a></td></tr>
+                <tr th:if="${#lists.isEmpty(out)}"><td colspan="6" class="empty">Nothing is out of stock</td></tr></tbody></table></div></div></div>
+        <div class="col-12"><div class="card"><div class="card-header" style="color:var(--ps-orange)"><i class="bi bi-exclamation-triangle"></i> Low stock - at or below reorder level (<span th:text="${#lists.size(low)}">0</span>)</div>
+            <div class="table-responsive"><table class="table table-hover"><thead><tr><th>Medicine</th><th>Category</th><th class="text-end">Saleable</th><th class="text-end">Reorder level</th><th></th></tr></thead>
+                <tbody><tr th:each="r : ${low}"><td><a th:href="@{/medicines/{id}(id=${r.medicine.id})}" th:text="${r.medicine.name}">m</a></td>
+                    <td th:text="${r.medicine.category != null} ? ${r.medicine.category.name} : '-'">c</td><td class="text-end fw-bold" th:text="${r.saleable}">0</td><td class="text-end" th:text="${r.medicine.reorderLevel}">0</td>
+                    <td class="text-end"><a class="btn btn-sm btn-primary" sec:authorize="hasAnyRole('ADMIN','MANAGER')" th:href="@{/purchases/new}">Reorder</a></td></tr>
+                <tr th:if="${#lists.isEmpty(low)}"><td colspan="5" class="empty">No low-stock medicines</td></tr></tbody></table></div></div></div>
+    </div>
+</main>
+</body>
+</html>

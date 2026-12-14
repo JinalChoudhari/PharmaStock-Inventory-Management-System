@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      th:replace="~{layout :: layout('Invoice', ~{::main})}">
+<body>
+<main>
+    <div class="d-flex flex-wrap gap-2 justify-content-between mb-3 no-print">
+        <a class="btn btn-outline-secondary" th:href="@{/sales}"><i class="bi bi-arrow-left"></i> Sales history</a>
+        <div class="page-actions">
+            <button class="btn btn-outline-primary" type="button" data-print><i class="bi bi-printer"></i> Print</button>
+            <a class="btn btn-outline-primary" th:href="@{/sales/{id}/pdf(id=${sale.id})}" target="_blank"><i class="bi bi-file-earmark-pdf"></i> PDF</a>
+            <a class="btn btn-outline-primary" th:if="${sale.status.name() == 'COMPLETED'}" th:href="@{/returns/customer/new(invoice=${sale.invoiceNumber})}"><i class="bi bi-arrow-return-left"></i> Return items</a>
+            <a class="btn btn-primary" th:href="@{/sales/new}"><i class="bi bi-cart-plus"></i> New sale</a>
+        </div>
+    </div>
+    <div class="invoice">
+        <div class="d-flex justify-content-between flex-wrap gap-3">
+            <div><h2 class="mb-1" th:text="${pharmacy.name}">Pharmacy</h2>
+                <div class="text-muted small" th:text="${pharmacy.address}">address</div>
+                <div class="text-muted small"><span th:if="${pharmacy.phone}" th:text="'Phone: ' + ${pharmacy.phone}"></span> <span th:if="${pharmacy.email}" th:text="' · ' + ${pharmacy.email}"></span></div>
+                <div class="text-muted small"><span th:if="${pharmacy.gstin}" th:text="'GSTIN: ' + ${pharmacy.gstin}"></span> <span th:if="${pharmacy.drugLicense}" th:text="' · Drug Licence: ' + ${pharmacy.drugLicense}"></span></div></div>
+            <div class="text-end"><div class="fs-5 fw-bold">TAX INVOICE</div><div th:text="${sale.invoiceNumber}" class="fw-semibold">INV</div>
+                <div class="small text-muted" th:text="${@fmt.dateTime(sale.saleDate)}">date</div>
+                <div class="mt-2" th:if="${sale.status.name() == 'CANCELLED'}"><span class="watermark">CANCELLED</span></div></div>
+        </div>
+        <hr>
+        <div class="row mb-3">
+            <div class="col-md-6"><div class="small text-muted">Billed to</div><div class="fw-semibold" th:text="${sale.customerName}">Customer</div>
+                <div class="small" th:if="${sale.customer != null}" th:text="${sale.customer.phone}">phone</div></div>
+            <div class="col-md-6 text-md-end"><div class="small text-muted">Payment method</div><div class="fw-semibold" th:text="${sale.paymentMethod.label}">Cash</div>
+                <div class="small text-muted">Billed by <span th:text="${sale.createdBy != null} ? ${sale.createdBy.fullName} : '-'"></span></div></div>
+        </div>
+        <div class="table-responsive"><table class="table table-sm">
+            <thead><tr><th>#</th><th>Medicine</th><th>Batch</th><th>Expiry</th><th class="text-end">Qty</th><th class="text-end">Unit price</th><th class="text-end">Discount</th><th class="text-end">Tax</th><th class="text-end">Total</th></tr></thead>
+            <tbody><tr th:each="i, st : ${sale.items}"><td th:text="${st.count}">1</td><td th:text="${i.medicine.name + ' ' + (i.medicine.strength ?: '')}">m</td><td th:text="${i.batch.batchNumber}">b</td>
+                <td th:text="${@fmt.date(i.batch.expiryDate)}">e</td><td class="text-end"><span th:text="${i.quantity}">0</span><small class="text-danger" th:if="${i.returnedQty > 0}" th:text="' (ret ' + ${i.returnedQty} + ')'"></small></td>
+                <td class="text-end" th:text="${@fmt.number(i.unitPrice)}">0</td><td class="text-end" th:text="${@fmt.number(i.discountAmount)}">0</td>
+                <td class="text-end" th:text="${@fmt.number(i.taxAmount)}">0</td><td class="text-end" th:text="${@fmt.number(i.lineTotal)}">0</td></tr></tbody></table></div>
+        <div class="row justify-content-end"><div class="col-md-5">
+            <div class="d-flex justify-content-between"><span>Subtotal</span><span th:text="${@fmt.money(sale.subtotal)}">0</span></div>
+            <div class="d-flex justify-content-between"><span>Discount (<span th:text="${sale.discountPercent.stripTrailingZeros().toPlainString()}">0</span>%)</span><span th:text="'- ' + ${@fmt.money(sale.discountAmount)}">0</span></div>
+            <div class="d-flex justify-content-between"><span>Tax</span><span th:text="${@fmt.money(sale.taxAmount)}">0</span></div>
+            <hr class="my-1"><div class="d-flex justify-content-between fs-5 fw-bold"><span>Total payable</span><span th:text="${@fmt.money(sale.grandTotal)}">0</span></div></div></div>
+        <hr>
+        <p class="small text-muted mb-1" th:text="${pharmacy.invoiceFooter}">footer</p>
+        <p class="small text-muted mb-0">Returns accepted within <span th:text="${returnWindowDays}">30</span> days with this invoice, subject to inspection.
+            <span th:if="${sale.prescriptionVerified}">Prescription verified by pharmacist.</span></p>
+        <p class="small text-danger mt-2" th:if="${sale.cancelReason}" th:text="'Cancelled: ' + ${sale.cancelReason}"></p>
+    </div>
+    <form class="card mt-3 no-print" style="max-width:900px;margin:1rem auto 0" method="post" th:action="@{/sales/manage/cancel/{id}(id=${sale.id})}"
+          th:if="${sale.status.name() == 'COMPLETED'}" sec:authorize="hasAnyRole('ADMIN','MANAGER')" data-confirm="Cancel this invoice and restore stock? This cannot be undone.">
+        <div class="card-body d-flex flex-wrap gap-2 align-items-end"><div class="flex-grow-1"><label class="form-label">Cancel invoice (manager / admin) - reason *</label>
+            <input class="form-control" name="reason" required maxlength="200" placeholder="e.g. billing mistake"></div>
+            <button class="btn btn-outline-danger" type="submit"><i class="bi bi-x-octagon"></i> Cancel invoice</button></div>
+    </form>
+</main>
+</body>
+</html>

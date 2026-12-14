@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      th:replace="~{layout :: layout('Purchase Order', ~{::main})}">
+<body>
+<main>
+    <form th:action="@{/purchases/save}" th:object="${form}" method="post" id="poForm">
+        <input type="hidden" th:field="*{id}">
+        <input type="hidden" name="confirm" id="confirmFlag" value="false">
+        <div class="card mb-3"><div class="card-header" th:text="*{id == null} ? 'New purchase order' : 'Edit draft purchase order'">PO</div>
+            <div class="card-body row g-3">
+                <div class="col-md-4"><label class="form-label">Supplier *</label><select class="form-select" th:field="*{supplierId}" th:errorclass="is-invalid" required><option value="">Select supplier</option>
+                    <option th:each="s : ${suppliers}" th:value="${s.id}" th:text="${s.name}"></option></select><div class="invalid-feedback" th:errors="*{supplierId}"></div></div>
+                <div class="col-md-3"><label class="form-label">Expected delivery</label><input type="date" class="form-control" th:field="*{expectedDate}"></div>
+                <div class="col-md-3"><label class="form-label">Supplier invoice no.</label><input class="form-control" th:field="*{supplierInvoiceNumber}"></div>
+                <div class="col-12"><label class="form-label">Notes</label><input class="form-control" th:field="*{notes}"></div>
+            </div></div>
+        <div class="card mb-3"><div class="card-header d-flex justify-content-between"><span>Items</span><button type="button" class="btn btn-sm btn-outline-primary" id="addRow"><i class="bi bi-plus"></i> Add medicine</button></div>
+            <div class="table-responsive"><table class="table">
+                <thead><tr><th style="min-width:240px">Medicine</th><th>Qty</th><th>Unit price</th><th>Disc %</th><th>Tax %</th><th class="text-end">Line total</th><th></th></tr></thead>
+                <tbody id="itemRows"></tbody></table></div></div>
+        <select id="medOptions" hidden><option value="">Select medicine</option>
+            <option th:each="m : ${medicines}" th:value="${m.id}" th:text="${m.name + ' ' + (m.strength ?: '')}" th:attr="data-cost=${m.purchasePrice},data-tax=${m.taxRate}"></option></select>
+        <div class="row g-3"><div class="col-md-6 ms-auto"><div class="totals-box">
+            <div class="d-flex justify-content-between"><span>Subtotal</span><span id="pSub">0.00</span></div>
+            <div class="d-flex justify-content-between"><span>Discount</span><span id="pDisc">0.00</span></div>
+            <div class="d-flex justify-content-between"><span>Tax</span><span id="pTax">0.00</span></div>
+            <hr class="my-2"><div class="d-flex justify-content-between grand"><span>Order total (INR)</span><span id="pTotal">0.00</span></div></div></div></div>
+        <div class="d-flex gap-2 mt-3">
+            <button class="btn btn-outline-primary" type="submit" value="draft"><i class="bi bi-save"></i> Save as draft</button>
+            <button class="btn btn-primary" type="submit" value="confirm"><i class="bi bi-check2-circle"></i> Save &amp; confirm order</button>
+            <a class="btn btn-outline-secondary" th:href="@{/purchases}">Cancel</a>
+        </div>
+        <p class="form-text mt-2">Creating or confirming an order does not change stock. Stock increases only when goods are received and verified.</p>
+    </form>
+    <script th:inline="javascript">window.PO_EXISTING_ITEMS = /*[[${form.items}]]*/ [];</script>
+    <script th:src="@{/js/purchase-form.js}"></script>
+</main>
+</body>
+</html>

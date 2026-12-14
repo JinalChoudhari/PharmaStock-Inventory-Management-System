@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      th:replace="~{layout :: layout('Register Batch', ~{::main})}">
+<body>
+<main>
+    <form th:action="@{/inventory/batches/save}" th:object="${form}" method="post" class="card" style="max-width:900px">
+        <div class="card-header">Register a batch manually (opening stock)</div>
+        <div class="card-body row g-3">
+            <div class="col-12 form-text">Stock normally arrives through <a th:href="@{/purchases}">Purchase Orders</a>. Use this for opening stock or goods received outside the system.</div>
+            <div class="col-md-6"><label class="form-label">Medicine *</label><select class="form-select" th:field="*{medicineId}" th:errorclass="is-invalid"><option value="">Select medicine</option>
+                <option th:each="m : ${medicines}" th:value="${m.id}" th:text="${m.name + ' (' + m.code + ')'}"></option></select><div class="invalid-feedback" th:errors="*{medicineId}"></div></div>
+            <div class="col-md-6"><label class="form-label">Supplier</label><select class="form-select" th:field="*{supplierId}"><option value="">- none -</option>
+                <option th:each="s : ${suppliers}" th:value="${s.id}" th:text="${s.name}"></option></select></div>
+            <div class="col-md-4"><label class="form-label">Batch number *</label><input class="form-control" th:field="*{batchNumber}" th:errorclass="is-invalid"><div class="invalid-feedback" th:errors="*{batchNumber}"></div></div>
+            <div class="col-md-4"><label class="form-label">Manufacturing date</label><input type="date" class="form-control" th:field="*{manufacturingDate}"></div>
+            <div class="col-md-4"><label class="form-label">Expiry date *</label><input type="date" class="form-control" th:field="*{expiryDate}" th:errorclass="is-invalid"><div class="invalid-feedback" th:errors="*{expiryDate}"></div></div>
+            <div class="col-md-4"><label class="form-label">Purchase price *</label><input type="number" step="0.01" class="form-control" th:field="*{purchasePrice}" th:errorclass="is-invalid"><div class="invalid-feedback" th:errors="*{purchasePrice}"></div></div>
+            <div class="col-md-4"><label class="form-label">Selling price *</label><input type="number" step="0.01" class="form-control" th:field="*{sellingPrice}" th:errorclass="is-invalid"><div class="invalid-feedback" th:errors="*{sellingPrice}"></div></div>
+            <div class="col-md-4"><label class="form-label">Quantity *</label><input type="number" class="form-control" th:field="*{quantity}" th:errorclass="is-invalid"><div class="invalid-feedback" th:errors="*{quantity}"></div></div>
+        </div>
+        <div class="card-footer bg-transparent d-flex gap-2"><button class="btn btn-primary" type="submit">Register batch</button><a class="btn btn-outline-secondary" th:href="@{/inventory/batches}">Cancel</a></div>
+    </form>
+</main>
+</body>
+</html>

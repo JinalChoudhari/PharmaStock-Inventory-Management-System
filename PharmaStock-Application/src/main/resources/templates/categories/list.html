@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      th:replace="~{layout :: layout('Medicine Categories', ~{::main})}">
+<body>
+<main>
+    <div class="row g-3">
+        <div class="col-lg-4">
+            <form class="card" th:action="@{/categories/save}" th:object="${form}" method="post">
+                <div class="card-header" th:text="*{id == null} ? 'Add category' : 'Edit category'">Category</div>
+                <div class="card-body">
+                    <input type="hidden" th:field="*{id}">
+                    <div class="mb-3"><label class="form-label">Name *</label><input class="form-control" th:field="*{name}" th:errorclass="is-invalid"><div class="invalid-feedback" th:errors="*{name}"></div></div>
+                    <div class="mb-3"><label class="form-label">Description</label><textarea class="form-control" rows="2" th:field="*{description}"></textarea></div>
+                    <button class="btn btn-primary" type="submit">Save</button>
+                    <a class="btn btn-outline-secondary" th:href="@{/categories}" th:if="*{id != null}">Cancel</a>
+                </div>
+            </form>
+        </div>
+        <div class="col-lg-8"><div class="card"><div class="table-responsive"><table class="table table-hover">
+            <thead><tr><th>Category</th><th>Description</th><th class="text-end">Medicines</th><th>Status</th><th></th></tr></thead>
+            <tbody>
+            <tr th:each="c : ${categories}">
+                <td class="fw-semibold"><a th:href="@{/medicines(categoryId=${c.id})}" th:text="${c.name}">c</a></td>
+                <td class="text-muted" th:text="${c.description}">d</td>
+                <td class="text-end" th:text="${counts.getOrDefault(c.id, 0L)}">0</td>
+                <td><span class="badge" th:classappend="${c.active} ? 'badge-soft-green' : 'badge-soft-grey'" th:text="${c.active} ? 'Active' : 'Inactive'">s</span></td>
+                <td class="text-end text-nowrap"><a class="btn btn-sm btn-outline-primary" th:href="@{/categories/{id}/edit(id=${c.id})}"><i class="bi bi-pencil"></i></a>
+                    <form class="d-inline" method="post" th:action="@{/categories/{id}/toggle(id=${c.id})}"><button class="btn btn-sm btn-outline-secondary" type="submit"><i class="bi bi-power"></i></button></form></td>
+            </tr></tbody></table></div></div></div>
+    </div>
+</main>
+</body>
+</html>

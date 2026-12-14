@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      th:replace="~{layout :: layout('Stock Adjustments', ~{::main})}">
+<body>
+<main>
+    <div class="row g-3">
+        <div class="col-lg-4">
+            <form class="card" th:action="@{/inventory/adjustments/save}" th:object="${form}" method="post" data-confirm="Record this stock adjustment? It will be logged against your account.">
+                <div class="card-header">New adjustment</div>
+                <div class="card-body">
+                    <div class="mb-3"><label class="form-label">Batch *</label><select class="form-select" th:field="*{batchId}" th:errorclass="is-invalid"><option value="">Select batch</option>
+                        <option th:each="b : ${batches}" th:value="${b.id}" th:text="${b.medicine.name + ' - ' + b.batchNumber + ' (saleable ' + b.saleableQty + ', quarantined ' + b.quarantinedQty + ', exp ' + b.expiryDate + ')'}"></option></select>
+                        <div class="invalid-feedback" th:errors="*{batchId}"></div></div>
+                    <div class="mb-3"><label class="form-label">Type *</label><select class="form-select" th:field="*{type}" th:errorclass="is-invalid"><option value="">Select type</option>
+                        <option th:each="t : ${types}" th:value="${t}" th:text="${t.label}"></option></select><div class="invalid-feedback" th:errors="*{type}"></div></div>
+                    <div class="mb-3"><label class="form-label">Quantity *</label><input type="number" min="1" class="form-control" th:field="*{quantity}" th:errorclass="is-invalid"><div class="invalid-feedback" th:errors="*{quantity}"></div></div>
+                    <div class="mb-3"><label class="form-label">Reason *</label><textarea class="form-control" rows="2" th:field="*{reason}" th:errorclass="is-invalid"></textarea><div class="invalid-feedback" th:errors="*{reason}"></div></div>
+                    <button class="btn btn-primary" type="submit">Record adjustment</button>
+                </div>
+            </form>
+        </div>
+        <div class="col-lg-8"><div class="card"><div class="card-header">Adjustment history</div><div class="table-responsive"><table class="table table-hover">
+            <thead><tr><th>Date</th><th>Medicine / batch</th><th>Type</th><th class="text-end">Qty</th><th>Reason</th><th>By</th></tr></thead>
+            <tbody><tr th:each="a : ${adjustments}"><td th:text="${@fmt.dateTime(a.createdAt)}">d</td>
+                <td><span th:text="${a.medicine.name}">m</span><div class="small text-muted" th:text="${a.batch.batchNumber}">b</div></td>
+                <td><span class="badge badge-soft-grey" th:text="${a.type.label}">t</span></td><td class="text-end" th:text="${a.quantity}">0</td>
+                <td th:text="${a.reason}">r</td><td th:text="${a.performedBy != null} ? ${a.performedBy.fullName} : '-'">u</td></tr>
+            <tr th:if="${#lists.isEmpty(adjustments)}"><td colspan="6" class="empty">No adjustments recorded</td></tr></tbody></table></div></div></div>
+    </div>
+</main>
+</body>
+</html>

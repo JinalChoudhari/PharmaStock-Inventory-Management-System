@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      th:replace="~{layout :: layout('Supplier', ~{::main})}">
+<body>
+<main>
+    <form th:action="@{/suppliers/save}" th:object="${supplier}" method="post" class="card">
+        <div class="card-header" th:text="*{id == null} ? 'Add supplier' : 'Edit supplier'">Supplier</div>
+        <div class="card-body row g-3">
+            <input type="hidden" th:field="*{id}">
+            <div class="col-md-6"><label class="form-label">Company name *</label><input class="form-control" th:field="*{name}" th:errorclass="is-invalid"><div class="invalid-feedback" th:errors="*{name}"></div></div>
+            <div class="col-md-6"><label class="form-label">Contact person</label><input class="form-control" th:field="*{contactPerson}"></div>
+            <div class="col-md-4"><label class="form-label">Phone *</label><input class="form-control" th:field="*{phone}" th:errorclass="is-invalid"><div class="invalid-feedback" th:errors="*{phone}"></div></div>
+            <div class="col-md-4"><label class="form-label">Email</label><input class="form-control" th:field="*{email}" th:errorclass="is-invalid"><div class="invalid-feedback" th:errors="*{email}"></div></div>
+            <div class="col-md-4"><label class="form-label">GST number</label><input class="form-control" th:field="*{gstNumber}"></div>
+            <div class="col-md-8"><label class="form-label">Business address</label><input class="form-control" th:field="*{address}"></div>
+            <div class="col-md-4"><label class="form-label">Drug licence details</label><input class="form-control" th:field="*{licenseNumber}"></div>
+            <div class="col-md-6"><label class="form-label">Payment terms</label><input class="form-control" th:field="*{paymentTerms}" placeholder="e.g. Net 30 days"></div>
+        </div>
+        <div class="card-footer bg-transparent d-flex gap-2"><button class="btn btn-primary" type="submit">Save supplier</button><a class="btn btn-outline-secondary" th:href="@{/suppliers}">Cancel</a></div>
+    </form>
+</main>
+</body>
+</html>

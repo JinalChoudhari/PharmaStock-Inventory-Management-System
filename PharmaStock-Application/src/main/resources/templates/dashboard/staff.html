@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      th:replace="~{layout :: layout('Staff Dashboard', ~{::main})}">
+<body>
+<main>
+    <div class="soft-green rounded-3 p-3 mb-3 d-flex flex-wrap justify-content-between align-items-center gap-2">
+        <div><h4 class="mb-0">Hi, <span th:text="${me.fullName}">Staff</span></h4>
+            <span class="text-muted">Ready to bill? Check availability or start a new sale.</span></div>
+        <div class="page-actions">
+            <a class="btn btn-primary btn-lg" th:href="@{/sales/new}"><i class="bi bi-cart-plus"></i> New sale</a>
+            <a class="btn btn-outline-primary" th:href="@{/medicines}"><i class="bi bi-search"></i> Check availability</a>
+            <a class="btn btn-outline-primary" th:href="@{/customers/new}"><i class="bi bi-person-plus"></i> Register customer</a>
+        </div>
+    </div>
+    <div class="row row-cols-2 row-cols-lg-4 g-3 mb-3">
+        <th:block th:replace="~{dashboard/_parts :: stat('currency-rupee','My sales today',${@fmt.money(d['todaySales'])},'','/sales')}"></th:block>
+        <th:block th:replace="~{dashboard/_parts :: stat('receipt','My bills today',${d['todayBills']},'','/sales')}"></th:block>
+        <th:block th:replace="~{dashboard/_parts :: stat('exclamation-triangle','Low-stock medicines',${d['lowStock']},'warn','/alerts/low-stock')}"></th:block>
+        <th:block th:replace="~{dashboard/_parts :: stat('x-octagon','Out of stock',${d['outOfStock']},'danger','/alerts/low-stock')}"></th:block>
+    </div>
+    <div class="row g-3">
+        <div class="col-lg-8"><th:block th:replace="~{dashboard/_parts :: recentSales(${d['recentSales']})}"></th:block></div>
+        <div class="col-lg-4">
+            <div class="card h-100"><div class="card-header">Stock availability</div><div class="card-body"><div class="chart-box"><canvas id="stockChart"></canvas></div></div></div>
+        </div>
+    </div>
+    <script th:src="@{/vendor/chartjs/chart.umd.js}"></script>
+    <script th:inline="javascript">
+        (function () {
+            var labels = /*[[${d['stockLabels']}]]*/ [];
+            var data = /*[[${d['stockData']}]]*/ [];
+            Chart.defaults.maintainAspectRatio = false;
+            new Chart(document.getElementById('stockChart'), { type: 'doughnut',
+                data: { labels: labels, datasets: [{ data: data, backgroundColor: ['#2e8b57', '#d9822b', '#c0392b'] }] },
+                options: { plugins: { legend: { position: 'bottom' } } } });
+        })();
+    </script>
+</main>
+</body>
+</html>
